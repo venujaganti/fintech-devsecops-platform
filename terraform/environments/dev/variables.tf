@@ -51,13 +51,13 @@ variable "database_subnet_cidrs" {
 }
 
 variable "enable_nat_gateway" {
-  description = "Enable NAT for private subnet outbound access; incurs hourly and data charges."
+  description = "Enable NAT for private subnet outbound access; incurs hourly and data charges. Required unless private AWS service endpoints cover all node bootstrap dependencies."
   type        = bool
   default     = false
 }
 
 variable "single_nat_gateway" {
-  description = "Use one NAT gateway for development cost savings."
+  description = "Use one shared NAT gateway for development cost savings."
   type        = bool
   default     = true
 }
@@ -90,4 +90,116 @@ variable "kms_user_role_arns" {
   description = "Optional IAM role ARNs allowed to use project KMS keys."
   type        = list(string)
   default     = []
+}
+
+variable "kubernetes_version" {
+  description = "EKS Kubernetes version."
+  type        = string
+  default     = "1.34"
+}
+
+variable "cluster_endpoint_public_access" {
+  description = "Enable public Kubernetes API access; keep disabled unless required."
+  type        = bool
+  default     = false
+}
+
+variable "cluster_endpoint_public_access_cidrs" {
+  description = "Trusted public IPv4 CIDRs for Kubernetes API access."
+  type        = list(string)
+  default     = []
+  validation {
+    condition     = length(var.cluster_endpoint_public_access_cidrs) > 0 || !var.cluster_endpoint_public_access
+    error_message = "Provide at least one trusted CIDR when public cluster access is enabled."
+  }
+}
+
+variable "cluster_admin_role_arn" {
+  description = "Optional IAM role ARN to grant EKS cluster administrator access."
+  type        = string
+  default     = null
+}
+
+variable "node_instance_types" {
+  description = "EC2 instance types for EKS managed nodes."
+  type        = list(string)
+  default     = ["t3.medium"]
+}
+
+variable "node_capacity_type" {
+  description = "EKS node capacity type."
+  type        = string
+  default     = "ON_DEMAND"
+}
+
+variable "node_desired_size" {
+  description = "Desired EKS worker node count."
+  type        = number
+  default     = 1
+}
+
+variable "node_min_size" {
+  description = "Minimum EKS worker node count."
+  type        = number
+  default     = 1
+}
+
+variable "node_max_size" {
+  description = "Maximum EKS worker node count."
+  type        = number
+  default     = 2
+}
+
+variable "node_disk_size" {
+  description = "EKS worker node root disk size in GiB."
+  type        = number
+  default     = 30
+}
+
+variable "cluster_log_retention_days" {
+  description = "EKS control plane log retention days."
+  type        = number
+  default     = 90
+}
+
+variable "workload_namespace" {
+  description = "Namespace bound to the application IRSA role."
+  type        = string
+  default     = "fintech"
+}
+
+variable "workload_service_account_name" {
+  description = "Service account bound to the application IRSA role."
+  type        = string
+  default     = "fintech-api"
+}
+
+variable "workload_secret_arns" {
+  description = "Explicit Secrets Manager secret ARNs accessible by the application workload."
+  type        = list(string)
+  default     = []
+}
+
+variable "workload_kms_key_arns" {
+  description = "Explicit KMS key ARNs accessible for secret decryption."
+  type        = list(string)
+  default     = []
+}
+
+variable "ecr_repository_names" {
+  description = "ECR repositories to create."
+  type        = set(string)
+  default     = ["api"]
+}
+
+variable "ecr_tagged_image_retention_count" {
+  description = "Number of tagged images to retain per ECR repository."
+  type        = number
+  default     = 20
+}
+
+variable "ecr_untagged_image_expiration_days" {
+  description = "Days before untagged ECR images are expired."
+  type        = number
+  default     = 14
 }
