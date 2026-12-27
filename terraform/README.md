@@ -77,3 +77,7 @@ EKS worker nodes use the EKS-managed cluster security group. The dev composition
 The portfolio stack is not certified as PCI DSS compliant. Use only synthetic payment data and never use real cardholder data or production banking credentials.
 
 The EKS cluster uses the storage KMS key for Kubernetes Secret envelope encryption and control-plane log-group encryption. The key policy grants the EKS service principal cryptographic use and permits only AWS-resource-scoped grants. Review KMS key policy changes carefully; key policies are a security boundary.
+
+The optional public ALB is protected by an AWS WAFv2 regional ACL with AWS Common Rule Set, Known Bad Inputs (including Log4JRCE), SQL injection managed rules, and per-IP rate limiting. WAF logs are retained for one year in a KMS-encrypted CloudWatch log group; Authorization and Cookie headers are redacted. ALB access logs are retained in a private, versioned S3 bucket using SSE-S3 because ELB log delivery does not support SSE-KMS for this destination.
+
+RDS enables IAM database authentication, Performance Insights encrypted with the project KMS key, and 60-second Enhanced Monitoring. The dev environment keeps Multi-AZ disabled to control cost; production must enable Multi-AZ and validate recovery objectives. CloudWatch log retention defaults to 365 days.
