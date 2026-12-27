@@ -4,10 +4,10 @@ PYTHON ?= python3
 VENV := application/.venv/bin
 COMPOSE := docker compose
 
-.PHONY: help install lint test security local-up local-down local-logs fmt terraform-fmt terraform-validate terraform-scan policy-check
+.PHONY: help install lint test security local-up local-down local-logs docker-build kustomize-build fmt terraform-fmt terraform-validate terraform-scan policy-check
 
 help:
-	@printf '%s\n' 'install lint test security local-up local-down local-logs fmt terraform-fmt terraform-validate terraform-scan policy-check'
+	@printf '%s\n' 'install lint test security local-up local-down local-logs docker-build kustomize-build fmt terraform-fmt terraform-validate terraform-scan policy-check'
 
 install:
 	$(PYTHON) -m venv application/.venv
@@ -32,6 +32,14 @@ local-down:
 
 local-logs:
 	$(COMPOSE) logs -f --tail=100
+
+docker-build:
+	docker build --pull -t fintech-payment-api:local application
+
+kustomize-build:
+	kubectl kustomize kubernetes/base >/dev/null
+	kubectl kustomize kubernetes/overlays/dev >/dev/null
+	kubectl kustomize kubernetes/overlays/prod >/dev/null
 
 fmt:
 	$(VENV)/ruff format application/app application/tests
