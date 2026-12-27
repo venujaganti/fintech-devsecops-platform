@@ -37,3 +37,43 @@ output "storage_kms_key_arn" {
   description = "Storage KMS key ARN."
   value       = module.storage_kms.key_arn
 }
+
+output "eks_cluster_name" {
+  description = "EKS cluster name."
+  value       = module.eks.cluster_name
+}
+
+output "eks_cluster_endpoint" {
+  description = "Private Kubernetes API endpoint."
+  value       = module.eks.cluster_endpoint
+}
+
+output "eks_node_group_name" {
+  description = "EKS managed node group name."
+  value       = module.eks.node_group_name
+}
+
+output "eks_node_role_arn" {
+  description = "EKS worker node IAM role ARN."
+  value       = module.eks.node_role_arn
+}
+
+output "eks_oidc_provider_arn" {
+  description = "EKS OIDC provider ARN for IRSA."
+  value       = module.eks.oidc_provider_arn
+}
+
+output "workload_irsa_role_arn" {
+  description = "Application workload IAM role ARN."
+  value       = module.workload_iam.workload_role_arn
+}
+
+output "ecr_repository_urls" {
+  description = "ECR repository URLs keyed by repository suffix."
+  value       = module.ecr.repository_urls
+}
+
+output "ecr_repository_arns" {
+  description = "ECR repository ARNs keyed by repository suffix."
+  value       = module.ecr.repository_arns
+}
