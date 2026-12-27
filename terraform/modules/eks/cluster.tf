@@ -1,6 +1,6 @@
 resource "aws_cloudwatch_log_group" "cluster" {
   name              = "/aws/eks/${var.name}/cluster"
-  retention_in_days = 365
+  retention_in_days = var.cluster_log_retention_days
   kms_key_id        = var.cluster_encryption_key_arn
 
   tags = var.tags
