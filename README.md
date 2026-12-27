@@ -15,7 +15,7 @@ A production-inspired learning platform demonstrating secure API engineering, AW
 
 ```text
 application/       FastAPI service, migrations, and tests
-terraform/         Bootstrap, dev/prod environments, reusable AWS modules
+terraform/         Bootstrap, isolated dev/prod environments, reusable AWS modules
 kubernetes/        Hardened base manifests and dev/prod overlays
 jenkins/           Jenkins pipeline and reusable CI scripts
 monitoring/        Prometheus rules, Grafana dashboards, Helm values
@@ -126,3 +126,10 @@ No Terraform apply, Kubernetes apply, AWS provisioning, or production deployment
 ## Project status
 
 The repository is being built phase by phase on `project-initial-structure`. Code being committed does not mean it has passed runtime, security, Terraform, Kubernetes, or AWS validation. Record verified test and deployment evidence as those activities are deliberately performed.
+
+
+## Environment separation
+
+Terraform has independent roots under `terraform/environments/dev` and `terraform/environments/prod`. Each uses its own S3 backend key. Copy the relevant `*.tfvars.example` to an ignored `*.tfvars` file and configure a backend file locally. The production example enables Multi-AZ RDS, redundant NAT, service endpoints, and a multi-node EKS baseline; these defaults are substantially more expensive. Production public ingress remains disabled until the ALB controller, DNS, certificate, and target registration integration is reviewed.
+
+The production Kustomize overlay also replaces the development network CIDRs with its production subnet CIDRs. If you change Terraform CIDRs, update the matching NetworkPolicy overlays before deploying.
