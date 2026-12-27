@@ -55,6 +55,8 @@ resource "aws_s3_bucket_logging" "terraform_state" {
 }
 
 resource "aws_s3_bucket" "state_access_logs" {
+  #checkov:skip=CKV2_AWS_62: This bucket is only a destination for Terraform state access logs; event notifications are not required.
+  #checkov:skip=CKV_AWS_144: Cross-region replication is deferred for the low-cost development state-log bucket.
   #checkov:skip=CKV_AWS_18: This bucket is the destination for state-bucket access logs; self-logging would recurse.
   #checkov:skip=CKV_AWS_145: S3 server access log delivery requires an SSE-S3 destination bucket.
   bucket = "${var.state_bucket_name}-access-logs"
@@ -77,6 +79,7 @@ resource "aws_s3_bucket_public_access_block" "state_access_logs" {
 }
 
 resource "aws_s3_bucket_ownership_controls" "state_access_logs" {
+  #checkov:skip=CKV2_AWS_65: BucketOwnerPreferred is required for S3 server access log delivery ACL grants to the LogDelivery group.
   bucket = aws_s3_bucket.state_access_logs.id
 
   rule {
