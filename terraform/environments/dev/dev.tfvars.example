@@ -29,7 +29,7 @@ node_desired_size                = 1
 node_min_size                    = 1
 node_max_size                    = 2
 node_disk_size                   = 30
-cluster_log_retention_days       = 90
+cluster_log_retention_days       = 365
 
 workload_namespace               = "fintech"
 workload_service_account_name    = "fintech-api"
