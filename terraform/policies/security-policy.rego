@@ -24,6 +24,6 @@ deny contains msg if {
   some resource in input.resource_changes
   resource.change.after
   resource.type == "aws_db_instance"
-  resource.change.after publicly_accessible == true
+  resource.change.after.publicly_accessible == true
   msg := sprintf("database must not be publicly accessible: %s", [resource.address])
 }
