@@ -1,0 +1,106 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+    }
+
+    environment {
+        IMAGE_NAME = 'fintech-payment-api'
+        IMAGE_TAG = "${env.BUILD_NUMBER}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Python Setup') {
+            steps {
+                dir('application') {
+                    sh '''
+                        python3 --version
+                        python3 -m venv .venv
+                        . .venv/bin/activate
+                        python -m pip install --upgrade pip
+                        pip install -r requirements-dev.txt
+                    '''
+                }
+            }
+        }
+
+        stage('Lint') {
+            steps {
+                dir('application') {
+                    sh '''
+                        . .venv/bin/activate
+                        ruff check app tests
+                    '''
+                }
+            }
+        }
+
+        stage('Unit and Integration Tests') {
+            steps {
+                dir('application') {
+                    sh '''
+                        . .venv/bin/activate
+                        pytest --junitxml=test-results.xml --cov=app --cov-report=term-missing
+                    '''
+                }
+            }
+            post {
+                always {
+                    junit testResults: 'application/test-results.xml', allowEmptyResults: true
+                }
+            }
+        }
+
+        stage('Source Security') {
+            steps {
+                dir('application') {
+                    sh '''
+                        . .venv/bin/activate
+                        bandit -r app -ll
+                    '''
+                }
+            }
+        }
+
+        stage('Dependency Audit') {
+            steps {
+                dir('application') {
+                    sh '''
+                        . .venv/bin/activate
+                        pip-audit -r requirements-dev.txt
+                    '''
+                }
+            }
+        }
+
+        stage('Build Container') {
+            steps {
+                sh 'docker build --pull -t ${IMAGE_NAME}:${IMAGE_TAG} ./application'
+            }
+        }
+
+        stage('Container Vulnerability Scan') {
+            steps {
+                sh 'trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed ${IMAGE_NAME}:${IMAGE_TAG}'
+            }
+        }
+    }
+
+    post {
+        always {
+            cleanWs()
+        }
+        success {
+            echo 'CI checks completed. No image was pushed and no infrastructure was deployed.'
+        }
+    }
+}
