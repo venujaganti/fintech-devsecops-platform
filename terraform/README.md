@@ -34,7 +34,7 @@ After review and explicit approval, provision the bootstrap and configure the de
     cd ../environments/dev
     # Create a local, ignored backend.hcl containing:
     # bucket       = "your-unique-state-bucket"
-    # key          = "fintech/dev/terraform.tfstate"
+    # key          = "fintech-devsecops/dev/terraform.tfstate"
     # region       = "ap-south-1"
     # encrypt      = true
     # use_lockfile = true
@@ -85,6 +85,6 @@ RDS enables IAM database authentication, Performance Insights encrypted with the
 
 ## Production environment
 
-The isolated production root is `environments/prod`. It has its own backend configuration and `prod.tfvars.example`. Configure a distinct S3 state key such as `fintech/prod/terraform.tfstate`; never reuse the development state key. The production example enables redundant NAT gateways, VPC endpoints, Multi-AZ RDS, longer backup retention, and at least two EKS nodes. These choices incur material ongoing AWS charges.
+The isolated production root is `environments/prod`. It has its own backend configuration and `prod.tfvars.example`. Configure a distinct S3 state key such as `fintech-devsecops/prod/terraform.tfstate`; never reuse the development state key. The production example enables redundant NAT gateways, VPC endpoints, Multi-AZ RDS, longer backup retention, and at least two EKS nodes. These choices incur material ongoing AWS charges.
 
 Public ingress remains disabled by default because the AWS Load Balancer Controller and target registration path must be integrated and tested first. Update the production NetworkPolicy CIDRs whenever the production VPC/subnet CIDRs change.
