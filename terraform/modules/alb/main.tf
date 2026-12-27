@@ -1,0 +1,12 @@
+resource "aws_lb" "this" {
+  name                       = substr(var.name, 0, 32)
+  internal                   = var.internal
+  load_balancer_type         = "application"
+  security_groups            = [aws_security_group.alb.id]
+  subnets                    = var.public_subnet_ids
+  drop_invalid_header_fields = true
+  enable_deletion_protection = true
+  enable_http2               = true
+
+  tags = var.tags
+}
