@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../../application"
-python3 -m pip_audit -r requirements.txt
-python3 -m pip_audit -r requirements-dev.txt
+PYTHON="${PYTHON:-.venv/bin/python}"
+"$PYTHON" -m pip_audit -r requirements.txt
+"$PYTHON" -m pip_audit -r requirements-dev.txt
