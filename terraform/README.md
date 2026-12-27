@@ -4,7 +4,7 @@ Terraform is organized into reusable modules, isolated environments, and a separ
 
 ## Current implementation
 
-- modules/vpc: public, private application, and isolated database subnets; route tables; NACLs; security groups; optional NAT and VPC endpoints.
+- modules/vpc: public, private application, and isolated database subnets; route tables; NACLs; restricted security groups; VPC Flow Logs encrypted with KMS; optional NAT and VPC endpoints.
 - modules/kms: customer-managed KMS keys with rotation and configurable role access.
 - bootstrap: encrypted/versioned S3 state bucket and KMS key.
 - environments/dev: development network and application/storage KMS composition.
