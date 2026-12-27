@@ -4,16 +4,35 @@ resource "aws_security_group" "application" {
   vpc_id      = aws_vpc.this.id
 
   egress {
-    description = "Allow outbound connections; restrict further with workload policies and destination SG rules."
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "HTTPS outbound to external services"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "DNS over UDP to VPC resolver"
+    from_port   = 53
+    to_port     = 53
+    protocol    = "udp"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  egress {
+    description = "DNS over TCP to VPC resolver"
+    from_port   = 53
+    to_port     = 53
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
   }
 
   tags = merge(var.tags, { Name = "${var.name}-application-sg" })
 }
 
+# The security groups are exported for attachment by the EKS and RDS modules.
+# Checkov cannot resolve all cross-module attachment relationships in this reusable module.
+#checkov:skip=CKV2_AWS_5: Security groups are intentionally exported for downstream EKS and RDS attachment.
 resource "aws_security_group" "database" {
   name        = "${var.name}-database"
   description = "Database accepts traffic only from application security group"
@@ -28,7 +47,7 @@ resource "aws_security_group" "database" {
   }
 
   egress {
-    description = "Allow database response traffic"
+    description = "Allow database response traffic within VPC"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
