@@ -119,9 +119,23 @@ module "ecr" {
   tags                           = local.common_tags
 }
 
+
+resource "terraform_data" "validate_public_ingress" {
+  count = var.enable_public_ingress ? 1 : 0
+
+  lifecycle {
+    precondition {
+      condition     = var.api_domain_name != null && var.route53_hosted_zone_id != null
+      error_message = "Public ingress requires api_domain_name and route53_hosted_zone_id for ACM DNS validation."
+    }
+  }
+}
+
 module "acm" {
   count  = var.enable_public_ingress ? 1 : 0
   source = "../../modules/acm"
+
+  depends_on = [terraform_data.validate_public_ingress]
 
   domain_name               = var.api_domain_name
   subject_alternative_names = var.api_subject_alternative_names
