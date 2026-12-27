@@ -1,0 +1,15 @@
+project_name                   = "fintech-devsecops"
+environment                    = "dev"
+aws_region                     = "ap-south-1"
+vpc_cidr                       = "10.20.0.0/16"
+availability_zones             = ["ap-south-1a", "ap-south-1b"]
+public_subnet_cidrs            = ["10.20.1.0/24", "10.20.2.0/24"]
+private_subnet_cidrs           = ["10.20.11.0/24", "10.20.12.0/24"]
+database_subnet_cidrs          = ["10.20.21.0/24", "10.20.22.0/24"]
+enable_nat_gateway             = false
+single_nat_gateway             = true
+enable_vpc_endpoints           = false
+interface_endpoint_services   = ["ecr.api", "ecr.dkr", "logs", "sts", "secretsmanager"]
+database_port                  = 5432
+kms_admin_role_arns            = []
+kms_user_role_arns             = []
