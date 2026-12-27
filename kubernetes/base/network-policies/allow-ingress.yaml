@@ -11,7 +11,9 @@ spec:
   ingress:
     - from:
         - ipBlock:
-            cidr: 10.0.0.0/16 # Replace with the actual VPC CIDR.
+            cidr: 10.20.1.0/24
+        - ipBlock:
+            cidr: 10.20.2.0/24
       ports:
         - protocol: TCP
           port: 8000
