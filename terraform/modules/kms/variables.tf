@@ -41,6 +41,12 @@ variable "key_user_role_arns" {
   default     = []
 }
 
+variable "service_principal_arns" {
+  description = "AWS service principals permitted to use cryptographic operations."
+  type        = list(string)
+  default     = []
+}
+
 variable "tags" {
   description = "Common resource tags."
   type        = map(string)
