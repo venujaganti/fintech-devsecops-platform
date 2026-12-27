@@ -19,7 +19,8 @@ module "storage_kms" {
   deletion_window_in_days = 30
   key_admin_role_arns     = var.kms_admin_role_arns
   key_user_role_arns      = var.kms_user_role_arns
-  service_principal_arns  = ["logs.${var.aws_region}.amazonaws.com"]
+  service_principal_arns       = ["logs.${var.aws_region}.amazonaws.com", "eks.amazonaws.com"]
+  grant_service_principal_arns = ["eks.amazonaws.com"]
   tags                    = local.common_tags
 }
 
@@ -60,6 +61,7 @@ module "eks" {
   node_max_size                        = var.node_max_size
   node_disk_size                       = var.node_disk_size
   cluster_log_retention_days           = var.cluster_log_retention_days
+  cluster_encryption_key_arn            = module.storage_kms.key_arn
   tags                                 = local.common_tags
 }
 
