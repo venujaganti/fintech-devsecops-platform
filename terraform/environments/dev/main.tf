@@ -63,16 +63,47 @@ module "eks" {
   tags                                 = local.common_tags
 }
 
+module "rds" {
+  count  = var.enable_rds ? 1 : 0
+  source = "../../modules/rds"
+
+  name                      = "${local.name_prefix}-postgres"
+  database_subnet_ids       = module.network.database_subnet_ids
+  database_security_group_id = module.network.database_security_group_id
+  database_name             = var.database_name
+  master_username           = var.database_master_username
+  instance_class            = var.database_instance_class
+  allocated_storage         = var.database_allocated_storage
+  max_allocated_storage     = var.database_max_allocated_storage
+  engine_version            = var.database_engine_version
+  kms_key_arn               = module.storage_kms.key_arn
+  backup_retention_period   = var.database_backup_retention_days
+  multi_az                  = var.database_multi_az
+  deletion_protection       = true
+  skip_final_snapshot       = false
+  tags                      = local.common_tags
+}
+
+module "application_secrets" {
+  source = "../../modules/secrets_manager"
+
+  name                    = local.name_prefix
+  kms_key_arn             = module.application_kms.key_arn
+  recovery_window_in_days = 30
+  secret_names            = var.application_secret_names
+  tags                    = local.common_tags
+}
+
 module "workload_iam" {
   source = "../../modules/iam"
 
-  name                = local.name_prefix
-  oidc_issuer_url     = module.eks.oidc_issuer_url
-  oidc_provider_arn   = module.eks.oidc_provider_arn
-  namespace           = var.workload_namespace
+  name                 = local.name_prefix
+  oidc_issuer_url      = module.eks.oidc_issuer_url
+  oidc_provider_arn    = module.eks.oidc_provider_arn
+  namespace            = var.workload_namespace
   service_account_name = var.workload_service_account_name
-  secrets_manager_arns = var.workload_secret_arns
-  kms_key_arns         = var.workload_kms_key_arns
+  secrets_manager_arns = concat(var.workload_secret_arns, values(module.application_secrets.secret_arns))
+  kms_key_arns         = concat(var.workload_kms_key_arns, [module.application_kms.key_arn])
   tags                 = local.common_tags
 }
 
@@ -86,4 +117,52 @@ module "ecr" {
   tagged_image_retention_count   = var.ecr_tagged_image_retention_count
   untagged_image_expiration_days = var.ecr_untagged_image_expiration_days
   tags                           = local.common_tags
+}
+
+module "acm" {
+  count  = var.enable_public_ingress ? 1 : 0
+  source = "../../modules/acm"
+
+  domain_name               = var.api_domain_name
+  subject_alternative_names = var.api_subject_alternative_names
+  hosted_zone_id            = var.route53_hosted_zone_id
+  tags                      = local.common_tags
+}
+
+module "alb" {
+  count  = var.enable_public_ingress ? 1 : 0
+  source = "../../modules/alb"
+
+  name             = "${local.name_prefix}-api"
+  vpc_id           = module.network.vpc_id
+  public_subnet_ids = module.network.public_subnet_ids
+  certificate_arn  = module.acm[0].certificate_arn
+  target_port      = var.api_target_port
+  health_check_path = "/health/live"
+  internal         = false
+  tags             = local.common_tags
+}
+
+module "route53" {
+  count  = var.enable_public_ingress ? 1 : 0
+  source = "../../modules/route53"
+
+  hosted_zone_id           = var.route53_hosted_zone_id
+  record_name              = var.api_domain_name
+  load_balancer_dns_name   = module.alb[0].load_balancer_dns_name
+  load_balancer_zone_id    = module.alb[0].load_balancer_zone_id
+  evaluate_target_health   = true
+}
+
+module "cloudwatch" {
+  source = "../../modules/cloudwatch"
+
+  name                    = local.name_prefix
+  log_retention_days      = var.application_log_retention_days
+  kms_key_arn             = module.storage_kms.key_arn
+  rds_identifier          = var.enable_rds ? module.rds[0].identifier : null
+  alb_arn_suffix          = var.enable_public_ingress ? module.alb[0].load_balancer_arn_suffix : null
+  target_group_arn_suffix = var.enable_public_ingress ? module.alb[0].target_group_arn_suffix : null
+  alarm_actions           = var.cloudwatch_alarm_actions
+  tags                    = local.common_tags
 }
