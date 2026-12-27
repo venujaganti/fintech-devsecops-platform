@@ -299,7 +299,7 @@ variable "api_target_port" {
 variable "application_log_retention_days" {
   description = "Application and RDS CloudWatch log retention days."
   type        = number
-  default     = 90
+  default     = 365
 }
 
 variable "cloudwatch_alarm_actions" {
