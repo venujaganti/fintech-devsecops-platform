@@ -75,3 +75,5 @@ The standalone ALB target group is an infrastructure foundation; it does not dis
 EKS worker nodes use the EKS-managed cluster security group. The dev composition adds narrowly scoped ingress from that group to the RDS security group on PostgreSQL, and from the ALB security group to the configured application target port when public ingress is enabled. Kubernetes NetworkPolicies and pod-level security remain additional controls.
 
 The portfolio stack is not certified as PCI DSS compliant. Use only synthetic payment data and never use real cardholder data or production banking credentials.
+
+The EKS cluster uses the storage KMS key for Kubernetes Secret envelope encryption and control-plane log-group encryption. The key policy grants the EKS service principal cryptographic use and permits only AWS-resource-scoped grants. Review KMS key policy changes carefully; key policies are a security boundary.
