@@ -57,3 +57,21 @@ Use a local, ignored dev.tfvars created from dev.tfvars.example. Do not commit r
 - No module is applied automatically by CI.
 
 The database NACL is stateless. Review it with the security groups and actual application/database traffic before deployment. Kubernetes NetworkPolicies are separate and require a CNI that enforces them. This portfolio implementation is not a claim of PCI DSS certification or formal compliance.
+
+## Database, secrets, ingress, and monitoring modules
+
+- modules/rds: private PostgreSQL RDS in isolated database subnets, KMS encryption, generated master credentials managed by RDS/Secrets Manager, automated backups, deletion protection, final snapshots, PostgreSQL TLS enforcement, and optional Multi-AZ.
+- modules/secrets_manager: creates encrypted secret containers only. Terraform intentionally does not manage secret values. Populate application JWT and least-privilege database-user secrets through a secure out-of-band process.
+- modules/acm and modules/route53: DNS-validated ACM certificate and Route 53 alias record for a domain/hosted zone you own.
+- modules/alb: HTTPS listener with HTTP-to-HTTPS redirect, modern TLS policy, invalid-header rejection, deletion protection, and an IP target group.
+- modules/cloudwatch: encrypted application and RDS log groups, RDS/ALB alarms, and an operations dashboard.
+
+RDS and public ingress are disabled by default in the dev environment to avoid unexpected database, load balancer, certificate, and DNS costs. Set enable_rds only after reviewing the estimate. Set enable_public_ingress only after supplying api_domain_name and route53_hosted_zone_id. The domain must be registered/hosted in the specified Route 53 zone for ACM DNS validation to complete.
+
+The RDS master credential is generated and managed by RDS. It is for controlled administration only and is not granted to the application IRSA role. Create a separate least-privilege PostgreSQL application user, store its credential in the application secret container, and grant only that secret ARN to the workload role. Terraform creates the secret containers but never writes their values to state.
+
+The standalone ALB target group is an infrastructure foundation; it does not discover/register Kubernetes pods by itself. Before enabling public ingress, integrate the AWS Load Balancer Controller or another explicit target-registration mechanism, configure the Kubernetes Service/Ingress, and verify the target group health checks. Do not expose the API until that integration and security review are complete.
+
+EKS worker nodes use the EKS-managed cluster security group. The dev composition adds narrowly scoped ingress from that group to the RDS security group on PostgreSQL, and from the ALB security group to the configured application target port when public ingress is enabled. Kubernetes NetworkPolicies and pod-level security remain additional controls.
+
+The portfolio stack is not certified as PCI DSS compliant. Use only synthetic payment data and never use real cardholder data or production banking credentials.
