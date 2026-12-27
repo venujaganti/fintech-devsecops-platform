@@ -58,8 +58,8 @@ Requirements: Git, Python 3.12+, Docker Engine/Desktop with the Compose plugin, 
 
    - API: http://127.0.0.1:8000
    - Interactive API docs: http://127.0.0.1:8000/docs
-   - Liveness: http://127.0.0.1:8000/api/v1/health/live
-   - Readiness: http://127.0.0.1:8000/api/v1/health/ready
+   - Liveness: http://127.0.0.1:8000/api/v1/api/v1/health/live
+   - Readiness: http://127.0.0.1:8000/api/v1/api/v1/health/ready
    - Prometheus metrics: http://127.0.0.1:8000/metrics
 
 The Compose database password is a hard-coded **local-only demo credential**. Never reuse it outside local development. Compose binds published ports to loopback. Do not expose this stack to a public network.
