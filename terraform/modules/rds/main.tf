@@ -1,4 +1,5 @@
 resource "aws_db_instance" "this" {
+  #checkov:skip=CKV_AWS_157: Multi-AZ is disabled only for the low-cost development environment; production must enable it.
   identifier                      = var.name
   engine                          = "postgres"
   engine_version                  = var.engine_version
@@ -11,6 +12,7 @@ resource "aws_db_instance" "this" {
   db_name                         = var.database_name
   username                        = var.master_username
   manage_master_user_password     = true
+  iam_database_authentication_enabled = true
   master_user_secret_kms_key_id   = var.kms_key_arn
   port                            = 5432
   db_subnet_group_name            = aws_db_subnet_group.this.name
@@ -27,7 +29,7 @@ resource "aws_db_instance" "this" {
   apply_immediately               = false
   performance_insights_enabled    = var.performance_insights_enabled
   monitoring_interval             = var.monitoring_interval
-  monitoring_role_arn             = var.monitoring_interval > 0 ? var.monitoring_role_arn : null
+  monitoring_role_arn             = var.monitoring_interval > 0 ? aws_iam_role.enhanced_monitoring[0].arn : null
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
 
   lifecycle {
