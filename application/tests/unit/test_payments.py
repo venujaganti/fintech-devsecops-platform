@@ -1,5 +1,6 @@
 """Payment transfer and idempotency tests."""
 from decimal import Decimal
+import uuid
 
 from app.database.session import get_db
 from app.models.account import Account
@@ -15,7 +16,7 @@ def set_balance(client, account_id, amount):
     db_generator = client.app.dependency_overrides[get_db]()
     db = next(db_generator)
     try:
-        account = db.get(Account, account_id)
+        account = db.get(Account, uuid.UUID(account_id))
         account.balance = Decimal(amount)
         db.commit()
     finally:
