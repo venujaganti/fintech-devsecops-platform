@@ -56,6 +56,7 @@ resource "aws_s3_bucket_logging" "terraform_state" {
 
 resource "aws_s3_bucket" "state_access_logs" {
   #checkov:skip=CKV_AWS_18: This bucket is the destination for state-bucket access logs; self-logging would recurse.
+  #checkov:skip=CKV_AWS_145: S3 server access log delivery requires an SSE-S3 destination bucket.
   bucket = "${var.state_bucket_name}-access-logs"
 
   lifecycle {
@@ -148,6 +149,10 @@ resource "aws_s3_bucket_lifecycle_configuration" "terraform_state" {
 
     filter {}
 
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+
     noncurrent_version_transition {
       noncurrent_days = 90
       storage_class   = "STANDARD_IA"
@@ -167,6 +172,10 @@ resource "aws_s3_bucket_lifecycle_configuration" "state_access_logs" {
     status = "Enabled"
 
     filter {}
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
 
     expiration {
       days = 365
