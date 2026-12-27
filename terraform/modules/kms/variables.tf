@@ -52,3 +52,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "grant_service_principal_arns" {
+  description = "AWS service principals allowed to create KMS grants for AWS resources."
+  type        = list(string)
+  default     = []
+}
