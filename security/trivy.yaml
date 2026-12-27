@@ -1,0 +1,15 @@
+# Trivy policy defaults for local and CI use.
+scan:
+  scanners:
+    - vuln
+    - misconfig
+    - secret
+  skip-dirs:
+    - .git
+    - .venv
+severity:
+  - CRITICAL
+  - HIGH
+exit-code: 1
+ignore-unfixed: true
+# Do not add broad vulnerability ignores; use reviewed, expiring exceptions.
