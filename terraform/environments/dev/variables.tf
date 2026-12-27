@@ -203,3 +203,107 @@ variable "ecr_untagged_image_expiration_days" {
   type        = number
   default     = 14
 }
+
+variable "enable_rds" {
+  description = "Create the encrypted PostgreSQL RDS instance. RDS incurs ongoing charges."
+  type        = bool
+  default     = false
+}
+
+variable "database_name" {
+  description = "Initial PostgreSQL database name."
+  type        = string
+  default     = "fintech"
+}
+
+variable "database_master_username" {
+  description = "RDS master username; its password is generated and stored by RDS in Secrets Manager."
+  type        = string
+  default     = "fintech_admin"
+}
+
+variable "database_instance_class" {
+  description = "RDS instance class."
+  type        = string
+  default     = "db.t4g.micro"
+}
+
+variable "database_allocated_storage" {
+  description = "Initial RDS storage in GiB."
+  type        = number
+  default     = 20
+}
+
+variable "database_max_allocated_storage" {
+  description = "Maximum autoscaled RDS storage in GiB."
+  type        = number
+  default     = 100
+}
+
+variable "database_engine_version" {
+  description = "PostgreSQL engine version available in the selected AWS region."
+  type        = string
+  default     = "16.4"
+}
+
+variable "database_backup_retention_days" {
+  description = "Automated backup retention days."
+  type        = number
+  default     = 7
+}
+
+variable "database_multi_az" {
+  description = "Enable Multi-AZ RDS deployment; increases cost."
+  type        = bool
+  default     = false
+}
+
+variable "application_secret_names" {
+  description = "Empty Secrets Manager containers for application-managed secrets. Populate secret values outside Terraform."
+  type        = set(string)
+  default     = ["api-jwt-signing-key", "database-app-user"]
+}
+
+variable "enable_public_ingress" {
+  description = "Create ACM, public ALB and Route 53 resources. Requires an owned domain and hosted zone."
+  type        = bool
+  default     = false
+}
+
+variable "api_domain_name" {
+  description = "Fully qualified API hostname, e.g. api.example.com."
+  type        = string
+  default     = null
+  nullable    = true
+}
+
+variable "api_subject_alternative_names" {
+  description = "Optional ACM SANs."
+  type        = list(string)
+  default     = []
+}
+
+variable "route53_hosted_zone_id" {
+  description = "Existing public Route 53 hosted zone ID for the API domain."
+  type        = string
+  default     = null
+  nullable    = true
+}
+
+variable "api_target_port" {
+  description = "Target port expected by the ALB IP target group."
+  type        = number
+  default     = 8000
+}
+
+variable "application_log_retention_days" {
+  description = "Application and RDS CloudWatch log retention days."
+  type        = number
+  default     = 90
+}
+
+variable "cloudwatch_alarm_actions" {
+  description = "Optional SNS topic ARNs to notify when CloudWatch alarms fire."
+  type        = list(string)
+  default     = []
+}
