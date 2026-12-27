@@ -31,9 +31,13 @@ From terraform/bootstrap:
 
 After review and explicit approval, provision the bootstrap and configure the dev backend:
 
-    cp ../environments/dev/backend.hcl.example ../environments/dev/backend.hcl
-    # Edit backend.hcl with the actual bucket name.
     cd ../environments/dev
+    # Create a local, ignored backend.hcl containing:
+    # bucket       = "your-unique-state-bucket"
+    # key          = "fintech/dev/terraform.tfstate"
+    # region       = "ap-south-1"
+    # encrypt      = true
+    # use_lockfile = true
     terraform init -backend-config=backend.hcl
     terraform fmt -check -recursive
     terraform validate
