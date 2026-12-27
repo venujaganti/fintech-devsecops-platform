@@ -10,7 +10,6 @@ resources:
   - service.yaml
   - hpa.yaml
   - pdb.yaml
-  - ingress.yaml
   - network-policies/default-deny.yaml
   - network-policies/allow-ingress.yaml
   - network-policies/allow-db-egress.yaml
