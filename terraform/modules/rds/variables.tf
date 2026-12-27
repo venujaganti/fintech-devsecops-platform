@@ -1,5 +1,5 @@
 variable "name" { type = string }
-variable "private_subnet_ids" { type = list(string) }
+variable "database_subnet_ids" { type = list(string) }
 variable "database_security_group_id" { type = string }
 variable "database_name" { type = string default = "fintech" }
 variable "master_username" { type = string default = "fintech_admin" }
