@@ -118,3 +118,18 @@ output "application_log_group_name" {
   description = "CloudWatch application log group."
   value       = module.cloudwatch.application_log_group_name
 }
+
+output "api_waf_acl_arn" {
+  description = "WAFv2 ACL ARN; null when public ingress is disabled."
+  value       = var.enable_public_ingress ? module.alb[0].web_acl_arn : null
+}
+
+output "alb_access_log_bucket_name" {
+  description = "ALB access log bucket name; null when public ingress is disabled."
+  value       = var.enable_public_ingress ? module.alb[0].access_log_bucket_name : null
+}
+
+output "waf_log_group_name" {
+  description = "WAF CloudWatch log group; null when public ingress is disabled."
+  value       = var.enable_public_ingress ? module.alb[0].waf_log_group_name : null
+}
