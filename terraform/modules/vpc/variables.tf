@@ -85,6 +85,12 @@ variable "database_port" {
   default     = 5432
 }
 
+variable "flow_log_retention_in_days" {
+  description = "CloudWatch retention period for VPC flow logs."
+  type        = number
+  default     = 90
+}
+
 variable "tags" {
   description = "Common resource tags."
   type        = map(string)
