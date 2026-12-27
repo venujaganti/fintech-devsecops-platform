@@ -1,11 +1,3 @@
-resource "aws_iam_openid_connect_provider" "eks" {
-  url             = var.oidc_issuer_url
-  client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = [var.oidc_thumbprint]
-
-  tags = var.tags
-}
-
 data "aws_iam_policy_document" "workload_assume_role" {
   statement {
     effect  = "Allow"
@@ -13,7 +5,7 @@ data "aws_iam_policy_document" "workload_assume_role" {
 
     principals {
       type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.eks.arn]
+      identifiers = [var.oidc_provider_arn]
     }
 
     condition {
