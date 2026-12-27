@@ -5,7 +5,7 @@ A production-inspired learning platform demonstrating secure API engineering, AW
 ## Architecture
 
 - **API:** Python 3.12, FastAPI, SQLAlchemy, PostgreSQL, Alembic, Prometheus metrics.
-- **Infrastructure:** Terraform modules for VPC, KMS, IAM, EC2, ECR, EKS, RDS, S3, ALB, Route 53, ACM, CloudWatch, and Secrets Manager.
+- **Infrastructure:** Terraform modules for VPC, KMS, IAM, ECR, EKS, RDS, ALB, Route 53, ACM, CloudWatch, and Secrets Manager, plus encrypted S3 state and ALB logging foundations.
 - **Container and orchestration:** Docker, Kubernetes, Kustomize, EKS, NetworkPolicies, RBAC, Pod Security, HPA, and PDB.
 - **CI/CD:** GitHub pull-request checks and Jenkins pipeline with lint, tests, Bandit, pip-audit, Docker, Trivy, Terraform validation, and Checkov.
 - **Policy as code:** OPA/Rego policies for image, IAM, Kubernetes, and Terraform controls.
@@ -133,3 +133,6 @@ The repository is being built phase by phase on `project-initial-structure`. Cod
 Terraform has independent roots under `terraform/environments/dev` and `terraform/environments/prod`. Each uses its own S3 backend key. Copy the relevant `*.tfvars.example` to an ignored `*.tfvars` file and configure a backend file locally. The production example enables Multi-AZ RDS, redundant NAT, service endpoints, and a multi-node EKS baseline; these defaults are substantially more expensive. Production public ingress remains disabled until the ALB controller, DNS, certificate, and target registration integration is reviewed.
 
 The production Kustomize overlay also replaces the development network CIDRs with its production subnet CIDRs. If you change Terraform CIDRs, update the matching NetworkPolicy overlays before deploying.
+
+
+The Kubernetes Ingress manifest is intentionally excluded from the default Kustomize resource set. It is an internal-only template; do not apply it until AWS Load Balancer Controller, target registration, TLS, security groups, NetworkPolicies, and observability have been configured and reviewed. This prevents a routine base deployment from unexpectedly creating a billable load balancer.
