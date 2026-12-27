@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     )
     api_v1_prefix: str = "/api/v1"
     metrics_enabled: bool = True
+    jwt_secret: str | None = None
 
 
 @lru_cache
