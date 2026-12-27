@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-alb-ingress
+  namespace: fintech
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: fintech-api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 10.0.0.0/16 # Replace with the actual VPC CIDR.
+      ports:
+        - protocol: TCP
+          port: 8000
