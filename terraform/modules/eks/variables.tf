@@ -6,7 +6,7 @@ variable "name" {
 variable "kubernetes_version" {
   description = "Kubernetes control plane version supported by the selected AWS provider."
   type        = string
-  default     = "1.32"
+  default     = "1.34"
 }
 
 variable "vpc_id" {
@@ -22,13 +22,17 @@ variable "private_subnet_ids" {
 variable "cluster_endpoint_public_access" {
   description = "Enable public API endpoint access. Restrict it with cluster_endpoint_public_access_cidrs."
   type        = bool
-  default     = true
+  default     = false
 }
 
 variable "cluster_endpoint_public_access_cidrs" {
   description = "Trusted IPv4 CIDRs allowed to access the public Kubernetes API endpoint."
   type        = list(string)
   default     = []
+  validation {
+    condition     = length(var.cluster_endpoint_public_access_cidrs) > 0 || !var.cluster_endpoint_public_access
+    error_message = "Specify at least one trusted CIDR when public endpoint access is enabled."
+  }
 }
 
 variable "cluster_endpoint_private_access" {
