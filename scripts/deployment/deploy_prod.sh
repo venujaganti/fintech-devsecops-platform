@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 OVERLAY=kubernetes/overlays/prod
 aws eks update-kubeconfig --region "$AWS_REGION" --name "$EKS_CLUSTER_NAME"
-rendered="$(kubectl kustomize "$OVERLAY" | sed "s|REPLACE_WITH_ECR_URI:REPLACE_WITH_IMMUTABLE_TAG|$IMAGE_REF|g")"
+rendered="$(kubectl kustomize "$OVERLAY" | sed "s|REPLACE_WITH_ECR_URI:[^[:space:]]*|$IMAGE_REF|g")"
 if grep -q 'REPLACE_WITH_ECR_URI' <<<"$rendered"; then
   echo 'Image placeholder was not replaced.' >&2
   exit 2
