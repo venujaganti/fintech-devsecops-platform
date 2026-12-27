@@ -1,3 +1,4 @@
+# Security group for private interface endpoint ENIs.
 resource "aws_security_group" "endpoints" {
   count       = var.enable_vpc_endpoints ? 1 : 0
   name        = "${var.name}-endpoints"
