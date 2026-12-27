@@ -1,7 +1,6 @@
 """Create initial account, payment, and ledger tables."""
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects import postgresql
 
 revision = "20261227_0001"
 down_revision = None
