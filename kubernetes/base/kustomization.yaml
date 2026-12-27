@@ -16,7 +16,5 @@ resources:
   - network-policies/allow-db-egress.yaml
   - network-policies/allow-monitoring.yaml
   - security/rbac.yaml
-  - security/pod-security.yaml
-  - security/security-context.yaml
   - security/resource-quotas.yaml
   - security/limit-ranges.yaml
