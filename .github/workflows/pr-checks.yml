@@ -68,3 +68,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build image
         run: docker build -t fintech-payment-api:${{ github.sha }} ./application
+
+      - name: Scan image for CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: fintech-payment-api:${{ github.sha }}
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
