@@ -148,8 +148,8 @@ module "acm" {
 }
 
 module "alb" {
-  count               = var.enable_public_ingress ? 1 : 0
-  source              = "../../modules/alb"
+  count  = var.enable_public_ingress ? 1 : 0
+  source = "../../modules/alb"
 
   name                = "${local.name_prefix}-api"
   vpc_id              = module.network.vpc_id
