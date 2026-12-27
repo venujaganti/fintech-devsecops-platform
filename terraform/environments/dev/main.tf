@@ -5,9 +5,9 @@ module "application_kms" {
   alias_name              = "${local.name_prefix}/application"
   description             = "Encryption key for ${local.name_prefix} application data"
   deletion_window_in_days = 30
-  key_admin_role_arns = var.kms_admin_role_arns
-  key_user_role_arns = var.kms_user_role_arns
-  tags = local.common_tags
+  key_admin_role_arns     = var.kms_admin_role_arns
+  key_user_role_arns      = var.kms_user_role_arns
+  tags                    = local.common_tags
 }
 
 module "storage_kms" {
