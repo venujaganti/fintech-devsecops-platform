@@ -1,6 +1,8 @@
 resource "aws_s3_bucket" "terraform_state" {
   bucket = var.state_bucket_name
 
+  #checkov:skip=CKV_AWS_144: Cross-region replication is a production DR option; this development bootstrap keeps costs low.
+  #checkov:skip=CKV2_AWS_62: State object events are not required for this backend; access logging and versioning are enabled.
   lifecycle {
     prevent_destroy = true
   }
@@ -43,6 +45,85 @@ resource "aws_s3_bucket_ownership_controls" "terraform_state" {
 
   rule {
     object_ownership = "BucketOwnerEnforced"
+  }
+}
+
+resource "aws_s3_bucket_logging" "terraform_state" {
+  bucket        = aws_s3_bucket.terraform_state.id
+  target_bucket = aws_s3_bucket.state_access_logs.id
+  target_prefix = "terraform-state/"
+}
+
+resource "aws_s3_bucket" "state_access_logs" {
+  bucket = "${var.state_bucket_name}-access-logs"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+
+  tags = {
+    Name = "${var.project_name}-state-access-logs"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "state_access_logs" {
+  bucket                  = aws_s3_bucket.state_access_logs.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_ownership_controls" "state_access_logs" {
+  bucket = aws_s3_bucket.state_access_logs.id
+
+  rule {
+    object_ownership = "BucketOwnerEnforced"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "state_access_logs" {
+  bucket = aws_s3_bucket.state_access_logs.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "terraform_state" {
+  bucket = aws_s3_bucket.terraform_state.id
+
+  rule {
+    id     = "retain-noncurrent-state-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_transition {
+      noncurrent_days = 90
+      storage_class   = "STANDARD_IA"
+    }
+
+    noncurrent_version_expiration {
+      noncurrent_days = 2555
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "state_access_logs" {
+  bucket = aws_s3_bucket.state_access_logs.id
+
+  rule {
+    id     = "expire-access-logs"
+    status = "Enabled"
+
+    filter {}
+
+    expiration {
+      days = 365
+    }
   }
 }
 
