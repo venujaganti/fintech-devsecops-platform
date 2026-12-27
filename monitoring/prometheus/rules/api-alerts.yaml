@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: fintech-api-alerts
+  namespace: monitoring
+  labels:
+    monitoring: fintech
+spec:
+  groups:
+    - name: fintech.api.availability
+      rules:
+        - alert: FintechAPIRequestVolumeMissing
+          expr: absent(fintech_http_requests_total)
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: FinTech API request metrics are missing
+            description: Confirm the metrics endpoint and ServiceMonitor are functioning.
+        - alert: FintechAPIHigh5xxCount
+          expr: sum(increase(fintech_http_requests_total{status_code=~"5.."}[10m])) > 20
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: More than 20 API server errors in ten minutes
+            description: Inspect sanitized application logs and recent deployment changes.
