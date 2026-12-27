@@ -88,3 +88,10 @@ RDS enables IAM database authentication, Performance Insights encrypted with the
 The isolated production root is `environments/prod`. It has its own backend configuration and `prod.tfvars.example`. Configure a distinct S3 state key such as `fintech-devsecops/prod/terraform.tfstate`; never reuse the development state key. The production example enables redundant NAT gateways, VPC endpoints, Multi-AZ RDS, longer backup retention, and at least two EKS nodes. These choices incur material ongoing AWS charges.
 
 Public ingress remains disabled by default because the AWS Load Balancer Controller and target registration path must be integrated and tested first. Update the production NetworkPolicy CIDRs whenever the production VPC/subnet CIDRs change.
+
+
+## Audit status and remaining infrastructure work
+
+The development and production environment roots now share the same module composition but use separate state keys and network CIDRs. The generic `modules/ec2` and `modules/s3` directories are still placeholders; S3 state bootstrap and ALB access-log bucket resources are implemented separately. A reusable EC2 management-host module and generic application S3 module remain future work.
+
+Terraform formatting and provider compatibility are configured for the environment roots and implemented modules. Full validation of the expanded production root and all module directories is still pending in GitHub Actions. Do not treat the Terraform layer as deployment-ready until that validation and a reviewed plan succeed.
