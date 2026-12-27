@@ -94,7 +94,7 @@ variable "node_disk_size" {
 variable "cluster_log_retention_days" {
   description = "CloudWatch retention for EKS control plane logs."
   type        = number
-  default     = 90
+  default     = 365
 }
 
 variable "cluster_encryption_key_arn" {
