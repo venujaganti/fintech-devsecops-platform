@@ -4,18 +4,18 @@ module "application_kms" {
   name                    = "${local.name_prefix}-application"
   alias_name              = "${local.name_prefix}/application"
   description             = "Encryption key for ${local.name_prefix} application data"
-  deletion_window_in_days = 30
-  key_admin_role_arns     = var.kms_admin_role_arns
-  key_user_role_arns      = var.kms_user_role_arns
-  tags                    = local.common_tags
+  deletion_window_in_days      = 30
+  key_admin_role_arns          = var.kms_admin_role_arns
+  key_user_role_arns           = var.kms_user_role_arns
+  tags                         = local.common_tags
 }
 
 module "storage_kms" {
   source = "../../modules/kms"
 
-  name                    = "${local.name_prefix}-storage"
-  alias_name              = "${local.name_prefix}/storage"
-  description             = "Encryption key for ${local.name_prefix} storage"
+  name                         = "${local.name_prefix}-storage"
+  alias_name                   = "${local.name_prefix}/storage"
+  description                  = "Encryption key for ${local.name_prefix} storage"
   deletion_window_in_days = 30
   key_admin_role_arns     = var.kms_admin_role_arns
   key_user_role_arns      = var.kms_user_role_arns
@@ -61,7 +61,7 @@ module "eks" {
   node_max_size                        = var.node_max_size
   node_disk_size                       = var.node_disk_size
   cluster_log_retention_days           = var.cluster_log_retention_days
-  cluster_encryption_key_arn            = module.storage_kms.key_arn
+  cluster_encryption_key_arn           = module.storage_kms.key_arn
   tags                                 = local.common_tags
 }
 
@@ -71,21 +71,21 @@ module "rds" {
 
   depends_on = [module.cloudwatch]
 
-  name                      = "${local.name_prefix}-postgres"
-  database_subnet_ids       = module.network.database_subnet_ids
+  name                       = "${local.name_prefix}-postgres"
+  database_subnet_ids        = module.network.database_subnet_ids
   database_security_group_id = module.network.database_security_group_id
-  database_name             = var.database_name
-  master_username           = var.database_master_username
-  instance_class            = var.database_instance_class
-  allocated_storage         = var.database_allocated_storage
-  max_allocated_storage     = var.database_max_allocated_storage
-  engine_version            = var.database_engine_version
-  kms_key_arn               = module.storage_kms.key_arn
-  backup_retention_period   = var.database_backup_retention_days
-  multi_az                  = var.database_multi_az
-  deletion_protection       = true
-  skip_final_snapshot       = false
-  tags                      = local.common_tags
+  database_name              = var.database_name
+  master_username            = var.database_master_username
+  instance_class             = var.database_instance_class
+  allocated_storage          = var.database_allocated_storage
+  max_allocated_storage      = var.database_max_allocated_storage
+  engine_version             = var.database_engine_version
+  kms_key_arn                = module.storage_kms.key_arn
+  backup_retention_period    = var.database_backup_retention_days
+  multi_az                   = var.database_multi_az
+  deletion_protection        = true
+  skip_final_snapshot        = false
+  tags                       = local.common_tags
 }
 
 module "application_secrets" {
@@ -151,25 +151,25 @@ module "alb" {
   count  = var.enable_public_ingress ? 1 : 0
   source = "../../modules/alb"
 
-  name             = "${local.name_prefix}-api"
-  vpc_id           = module.network.vpc_id
+  name              = "${local.name_prefix}-api"
+  vpc_id            = module.network.vpc_id
   public_subnet_ids = module.network.public_subnet_ids
-  certificate_arn  = module.acm[0].certificate_arn
-  target_port      = var.api_target_port
+  certificate_arn   = module.acm[0].certificate_arn
+  target_port       = var.api_target_port
   health_check_path = "/health/live"
-  internal         = false
-  tags             = local.common_tags
+  internal          = false
+  tags              = local.common_tags
 }
 
 module "route53" {
   count  = var.enable_public_ingress ? 1 : 0
   source = "../../modules/route53"
 
-  hosted_zone_id           = var.route53_hosted_zone_id
-  record_name              = var.api_domain_name
-  load_balancer_dns_name   = module.alb[0].load_balancer_dns_name
-  load_balancer_zone_id    = module.alb[0].load_balancer_zone_id
-  evaluate_target_health   = true
+  hosted_zone_id         = var.route53_hosted_zone_id
+  record_name            = var.api_domain_name
+  load_balancer_dns_name = module.alb[0].load_balancer_dns_name
+  load_balancer_zone_id  = module.alb[0].load_balancer_zone_id
+  evaluate_target_health = true
 }
 
 module "cloudwatch" {
