@@ -11,7 +11,9 @@ spec:
   egress:
     - to:
         - ipBlock:
-            cidr: 10.0.0.0/16 # Replace with the actual isolated database subnet CIDRs.
+            cidr: 10.20.21.0/24
+        - ipBlock:
+            cidr: 10.20.22.0/24
       ports:
         - protocol: TCP
           port: 5432
