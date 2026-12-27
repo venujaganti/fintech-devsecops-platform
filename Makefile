@@ -22,7 +22,7 @@ test:
 
 security:
 	$(VENV)/bandit -r application/app -ll
-	$(VENV)/pip_audit -r application/requirements.txt
+	$(VENV)/pip-audit -r application/requirements.txt
 
 local-up:
 	$(COMPOSE) up --build -d
