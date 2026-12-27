@@ -37,7 +37,7 @@ jobs:
           while IFS= read -r dir; do
             terraform -chdir="$dir" init -backend=false -input=false
             terraform -chdir="$dir" validate
-          done < <(find terraform -type f -name '*.tf' -exec dirname {} \\; | sort -u)
+          done < <(find terraform -type f -name '*.tf' -exec dirname {} \; | sort -u)
 
   checkov:
     name: Checkov infrastructure scan
