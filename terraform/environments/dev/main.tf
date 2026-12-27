@@ -156,7 +156,8 @@ module "alb" {
   public_subnet_ids = module.network.public_subnet_ids
   certificate_arn   = module.acm[0].certificate_arn
   target_port       = var.api_target_port
-  health_check_path = "/health/live"
+  health_check_path   = "/health/live"
+  waf_log_kms_key_arn = module.storage_kms.key_arn
   internal          = false
   tags              = local.common_tags
 }
