@@ -26,3 +26,9 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "waf_log_kms_key_arn" {
+  description = "Customer-managed KMS key ARN for WAF logs."
+  type        = string
+  default     = null
+}
