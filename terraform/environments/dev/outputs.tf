@@ -77,3 +77,44 @@ output "ecr_repository_arns" {
   description = "ECR repository ARNs keyed by repository suffix."
   value       = module.ecr.repository_arns
 }
+
+output "rds_endpoint" {
+  description = "Private RDS PostgreSQL endpoint; null when RDS is disabled."
+  value       = var.enable_rds ? module.rds[0].endpoint : null
+}
+
+output "rds_database_name" {
+  description = "RDS database name; null when RDS is disabled."
+  value       = var.enable_rds ? module.rds[0].database_name : null
+}
+
+output "rds_master_secret_arn" {
+  description = "RDS-managed master credential secret ARN. Keep this restricted to administrators."
+  value       = var.enable_rds ? module.rds[0].master_secret_arn : null
+  sensitive   = true
+}
+
+output "application_secret_arns" {
+  description = "Application secret container ARNs. Values must be populated out-of-band."
+  value       = module.application_secrets.secret_arns
+}
+
+output "api_load_balancer_dns_name" {
+  description = "Public ALB DNS name; null when public ingress is disabled."
+  value       = var.enable_public_ingress ? module.alb[0].load_balancer_dns_name : null
+}
+
+output "api_fqdn" {
+  description = "API Route 53 hostname; null when public ingress is disabled."
+  value       = var.enable_public_ingress ? module.route53[0].api_fqdn : null
+}
+
+output "cloudwatch_dashboard_name" {
+  description = "CloudWatch operations dashboard."
+  value       = module.cloudwatch.dashboard_name
+}
+
+output "application_log_group_name" {
+  description = "CloudWatch application log group."
+  value       = module.cloudwatch.application_log_group_name
+}
