@@ -55,6 +55,7 @@ resource "aws_s3_bucket_logging" "terraform_state" {
 }
 
 resource "aws_s3_bucket" "state_access_logs" {
+  #checkov:skip=CKV_AWS_18: This bucket is the destination for state-bucket access logs; self-logging would recurse.
   bucket = "${var.state_bucket_name}-access-logs"
 
   lifecycle {
@@ -78,7 +79,53 @@ resource "aws_s3_bucket_ownership_controls" "state_access_logs" {
   bucket = aws_s3_bucket.state_access_logs.id
 
   rule {
-    object_ownership = "BucketOwnerEnforced"
+    object_ownership = "BucketOwnerPreferred"
+  }
+}
+
+data "aws_canonical_user_id" "current" {}
+
+resource "aws_s3_bucket_acl" "state_access_logs" {
+  bucket = aws_s3_bucket.state_access_logs.id
+
+  access_control_policy {
+    owner {
+      id = data.aws_canonical_user_id.current.id
+    }
+
+    grant {
+      grantee {
+        id   = data.aws_canonical_user_id.current.id
+        type = "CanonicalUser"
+      }
+      permission = "FULL_CONTROL"
+    }
+
+    grant {
+      grantee {
+        type = "Group"
+        uri  = "http://acs.amazonaws.com/groups/s3/LogDelivery"
+      }
+      permission = "WRITE"
+    }
+
+    grant {
+      grantee {
+        type = "Group"
+        uri  = "http://acs.amazonaws.com/groups/s3/LogDelivery"
+      }
+      permission = "READ_ACP"
+    }
+  }
+
+  depends_on = [aws_s3_bucket_ownership_controls.state_access_logs]
+}
+
+resource "aws_s3_bucket_versioning" "state_access_logs" {
+  bucket = aws_s3_bucket.state_access_logs.id
+
+  versioning_configuration {
+    status = "Enabled"
   }
 }
 
