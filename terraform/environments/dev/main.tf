@@ -180,3 +180,25 @@ module "cloudwatch" {
   alarm_actions           = var.cloudwatch_alarm_actions
   tags                    = local.common_tags
 }
+
+resource "aws_vpc_security_group_ingress_rule" "eks_to_rds" {
+  count = var.enable_rds ? 1 : 0
+
+  security_group_id            = module.network.database_security_group_id
+  referenced_security_group_id = module.eks.cluster_security_group_id
+  description                  = "PostgreSQL from EKS managed worker nodes"
+  ip_protocol                  = "tcp"
+  from_port                    = 5432
+  to_port                      = 5432
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_to_eks" {
+  count = var.enable_public_ingress ? 1 : 0
+
+  security_group_id            = module.eks.cluster_security_group_id
+  referenced_security_group_id = module.alb[0].security_group_id
+  description                  = "Application traffic from public ALB to EKS targets"
+  ip_protocol                  = "tcp"
+  from_port                    = var.api_target_port
+  to_port                      = var.api_target_port
+}
