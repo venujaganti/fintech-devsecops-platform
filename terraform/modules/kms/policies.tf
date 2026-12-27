@@ -67,4 +67,26 @@ data "aws_iam_policy_document" "key" {
       resources = ["*"]
     }
   }
+
+  dynamic "statement" {
+    for_each = length(var.service_principal_arns) > 0 ? [1] : []
+    content {
+      sid    = "AllowAWSServiceCryptographicUse"
+      effect = "Allow"
+
+      principals {
+        type        = "Service"
+        identifiers = var.service_principal_arns
+      }
+
+      actions = [
+        "kms:Encrypt",
+        "kms:Decrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*",
+        "kms:DescribeKey"
+      ]
+      resources = ["*"]
+    }
+  }
 }
