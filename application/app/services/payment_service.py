@@ -1,5 +1,6 @@
 """Atomic mock payment transfers and double-entry ledger posting."""
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import ConflictError, InsufficientFundsError, NotFoundError
@@ -9,19 +10,22 @@ from app.models.payment import Payment
 from app.schemas.payment import PaymentCreate
 
 
+def _matches_request(existing: Payment, payload: PaymentCreate) -> bool:
+    return (
+        existing.source_account_id == payload.source_account_id
+        and existing.destination_account_id == payload.destination_account_id
+        and existing.amount == payload.amount
+        and existing.currency == payload.currency
+    )
+
+
 def create_transfer(db: Session, payload: PaymentCreate, idempotency_key: str) -> Payment:
     """Transfer funds once, storing the payment and both ledger legs atomically."""
     existing = db.scalar(
         select(Payment).where(Payment.idempotency_key == idempotency_key)
     )
     if existing is not None:
-        same_request = (
-            existing.source_account_id == payload.source_account_id
-            and existing.destination_account_id == payload.destination_account_id
-            and existing.amount == payload.amount
-            and existing.currency == payload.currency
-        )
-        if not same_request:
+        if not _matches_request(existing, payload):
             raise ConflictError("Idempotency key was already used for a different request")
         return existing
 
@@ -78,6 +82,20 @@ def create_transfer(db: Session, payload: PaymentCreate, idempotency_key: str) -
         db.commit()
         db.refresh(payment)
         return payment
+    except IntegrityError as exc:
+        # Concurrent requests can both pass the initial lookup. The unique
+        # database constraint chooses one winner; the loser replays that result.
+        db.rollback()
+        existing = db.scalar(
+            select(Payment).where(Payment.idempotency_key == idempotency_key)
+        )
+        if existing is not None:
+            if not _matches_request(existing, payload):
+                raise ConflictError(
+                    "Idempotency key was already used for a different request"
+                ) from exc
+            return existing
+        raise
     except Exception:
         db.rollback()
         raise
