@@ -17,11 +17,11 @@ module "storage_kms" {
   alias_name                   = "${local.name_prefix}/storage"
   description                  = "Encryption key for ${local.name_prefix} storage"
   deletion_window_in_days      = 30
-  key_admin_role_arns         = var.kms_admin_role_arns
-  key_user_role_arns          = var.kms_user_role_arns
+  key_admin_role_arns          = var.kms_admin_role_arns
+  key_user_role_arns           = var.kms_user_role_arns
   service_principal_arns       = ["logs.${var.aws_region}.amazonaws.com", "eks.amazonaws.com"]
   grant_service_principal_arns = ["eks.amazonaws.com"]
-  tags                        = local.common_tags
+  tags                         = local.common_tags
 }
 
 module "network" {
