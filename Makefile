@@ -48,7 +48,7 @@ terraform-fmt:
 	terraform fmt -check -recursive terraform
 
 terraform-validate:
-	@find terraform -type f -name '*.tf' -exec dirname {} \\; | sort -u | while read -r dir; do \
+	@find terraform -type f -name '*.tf' -exec dirname {} \; | sort -u | while read -r dir; do \
 		terraform -chdir="$$dir" init -backend=false -input=false; \
 		terraform -chdir="$$dir" validate; \
 	done
