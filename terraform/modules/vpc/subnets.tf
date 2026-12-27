@@ -1,11 +1,3 @@
-locals {
-  subnet_tiers = {
-    public  = var.public_subnet_cidrs
-    private = var.private_subnet_cidrs
-    database = var.database_subnet_cidrs
-  }
-}
-
 resource "aws_subnet" "public" {
   count                   = length(var.public_subnet_cidrs)
   vpc_id                  = aws_vpc.this.id
