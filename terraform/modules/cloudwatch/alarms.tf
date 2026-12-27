@@ -35,3 +35,23 @@ resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
   alarm_actions = var.alarm_actions
   tags          = var.tags
 }
+
+resource "aws_cloudwatch_metric_alarm" "target_5xx" {
+  count               = var.alb_arn_suffix != null && var.target_group_arn_suffix != null ? 1 : 0
+  alarm_name          = "${var.name}-target-5xx"
+  alarm_description   = "Application targets are returning HTTP 5xx responses."
+  namespace           = "AWS/ApplicationELB"
+  metric_name         = "HTTPCode_Target_5XX_Count"
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 5
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  dimensions = {
+    LoadBalancer = var.alb_arn_suffix
+    TargetGroup  = var.target_group_arn_suffix
+  }
+  alarm_actions = var.alarm_actions
+  tags          = var.tags
+}
