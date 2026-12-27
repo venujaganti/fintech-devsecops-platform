@@ -104,7 +104,7 @@ Pull requests should pass GitHub checks before review. Jenkins executes the broa
 6. Optional ECR push and development deployment.
 7. Production deployment only after an explicit manual approval.
 
-The Jenkins pipeline defaults all push/deployment parameters to false. Configure Jenkins agents with the required tools and short-lived AWS credentials (prefer an OIDC/federated role). Do not store AWS access keys in the repository or pipeline source.
+The Jenkins pipeline defaults all push/deployment parameters to false. Configure Jenkins with `ECR_REPOSITORY_URL`, `DEV_EKS_CLUSTER_NAME`, and `PROD_EKS_CLUSTER_NAME`, plus the required AWS region and a short-lived AWS role (prefer OIDC/federation). The production stage also requires the Jenkins manual approval input. Do not store AWS access keys in the repository or pipeline source.
 
 ## Security model and known limitations
 
