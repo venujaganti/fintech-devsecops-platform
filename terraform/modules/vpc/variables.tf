@@ -25,16 +25,28 @@ variable "availability_zones" {
 variable "public_subnet_cidrs" {
   description = "Public subnet CIDRs; one per configured AZ."
   type        = list(string)
+  validation {
+    condition     = length(var.public_subnet_cidrs) == length(var.availability_zones)
+    error_message = "Provide exactly one public subnet CIDR per availability zone."
+  }
 }
 
 variable "private_subnet_cidrs" {
   description = "Private application subnet CIDRs."
   type        = list(string)
+  validation {
+    condition     = length(var.private_subnet_cidrs) == length(var.availability_zones)
+    error_message = "Provide exactly one private subnet CIDR per availability zone."
+  }
 }
 
 variable "database_subnet_cidrs" {
   description = "Isolated database subnet CIDRs."
   type        = list(string)
+  validation {
+    condition     = length(var.database_subnet_cidrs) == length(var.availability_zones)
+    error_message = "Provide exactly one database subnet CIDR per availability zone."
+  }
 }
 
 variable "create_internet_gateway" {
