@@ -1,0 +1,67 @@
+data "aws_iam_policy_document" "key" {
+  statement {
+    sid    = "EnableAccountIAMPolicies"
+    effect = "Allow"
+
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
+    }
+
+    actions   = ["kms:*"]
+    resources = ["*"]
+  }
+
+  dynamic "statement" {
+    for_each = length(var.key_admin_role_arns) > 0 ? [1] : []
+    content {
+      sid    = "AllowKeyAdministration"
+      effect = "Allow"
+
+      principals {
+        type        = "AWS"
+        identifiers = var.key_admin_role_arns
+      }
+
+      actions = [
+        "kms:Create*",
+        "kms:Describe*",
+        "kms:Enable*",
+        "kms:List*",
+        "kms:Put*",
+        "kms:Update*",
+        "kms:Revoke*",
+        "kms:Disable*",
+        "kms:Get*",
+        "kms:Delete*",
+        "kms:TagResource",
+        "kms:UntagResource",
+        "kms:ScheduleKeyDeletion",
+        "kms:CancelKeyDeletion"
+      ]
+      resources = ["*"]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = length(var.key_user_role_arns) > 0 ? [1] : []
+    content {
+      sid    = "AllowCryptographicUse"
+      effect = "Allow"
+
+      principals {
+        type        = "AWS"
+        identifiers = var.key_user_role_arns
+      }
+
+      actions = [
+        "kms:Encrypt",
+        "kms:Decrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*",
+        "kms:DescribeKey"
+      ]
+      resources = ["*"]
+    }
+  }
+}
