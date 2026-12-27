@@ -38,8 +38,3 @@ output "node_group_name" {
   description = "Managed node group name."
   value       = aws_eks_node_group.general.node_group_name
 }
-
-output "oidc_provider_thumbprint" {
-  description = "OIDC issuer TLS certificate SHA-1 thumbprint."
-  value       = data.tls_certificate.cluster.certificates[0].sha1_fingerprint
-}
