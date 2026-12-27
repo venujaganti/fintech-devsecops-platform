@@ -88,7 +88,13 @@ variable "database_port" {
 variable "flow_log_retention_in_days" {
   description = "CloudWatch retention period for VPC flow logs."
   type        = number
-  default     = 90
+  default     = 365
+}
+
+variable "flow_log_kms_key_arn" {
+  description = "Customer-managed KMS key ARN for VPC flow log encryption."
+  type        = string
+  default     = null
 }
 
 variable "tags" {
