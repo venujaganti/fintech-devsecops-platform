@@ -67,6 +67,8 @@ module "rds" {
   count  = var.enable_rds ? 1 : 0
   source = "../../modules/rds"
 
+  depends_on = [module.cloudwatch]
+
   name                      = "${local.name_prefix}-postgres"
   database_subnet_ids       = module.network.database_subnet_ids
   database_security_group_id = module.network.database_security_group_id
@@ -174,7 +176,7 @@ module "cloudwatch" {
   name                    = local.name_prefix
   log_retention_days      = var.application_log_retention_days
   kms_key_arn             = module.storage_kms.key_arn
-  rds_identifier          = var.enable_rds ? module.rds[0].identifier : null
+  rds_identifier          = var.enable_rds ? "${local.name_prefix}-postgres" : null
   alb_arn_suffix          = var.enable_public_ingress ? module.alb[0].load_balancer_arn_suffix : null
   target_group_arn_suffix = var.enable_public_ingress ? module.alb[0].target_group_arn_suffix : null
   alarm_actions           = var.cloudwatch_alarm_actions
