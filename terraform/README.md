@@ -81,3 +81,10 @@ The EKS cluster uses the storage KMS key for Kubernetes Secret envelope encrypti
 The optional public ALB is protected by an AWS WAFv2 regional ACL with AWS Common Rule Set, Known Bad Inputs (including Log4JRCE), SQL injection managed rules, and per-IP rate limiting. WAF logs are retained for one year in a KMS-encrypted CloudWatch log group; Authorization and Cookie headers are redacted. ALB access logs are retained in a private, versioned S3 bucket using SSE-S3 because ELB log delivery does not support SSE-KMS for this destination.
 
 RDS enables IAM database authentication, Performance Insights encrypted with the project KMS key, and 60-second Enhanced Monitoring. The dev environment keeps Multi-AZ disabled to control cost; production must enable Multi-AZ and validate recovery objectives. CloudWatch log retention defaults to 365 days.
+
+
+## Production environment
+
+The isolated production root is `environments/prod`. It has its own backend configuration and `prod.tfvars.example`. Configure a distinct S3 state key such as `fintech/prod/terraform.tfstate`; never reuse the development state key. The production example enables redundant NAT gateways, VPC endpoints, Multi-AZ RDS, longer backup retention, and at least two EKS nodes. These choices incur material ongoing AWS charges.
+
+Public ingress remains disabled by default because the AWS Load Balancer Controller and target registration path must be integrated and tested first. Update the production NetworkPolicy CIDRs whenever the production VPC/subnet CIDRs change.
