@@ -89,4 +89,25 @@ data "aws_iam_policy_document" "key" {
       resources = ["*"]
     }
   }
+  dynamic "statement" {
+    for_each = length(var.grant_service_principal_arns) > 0 ? [1] : []
+    content {
+      sid    = "AllowAWSServiceResourceGrants"
+      effect = "Allow"
+
+      principals {
+        type        = "Service"
+        identifiers = var.grant_service_principal_arns
+      }
+
+      actions   = ["kms:CreateGrant", "kms:ListGrants", "kms:RevokeGrant", "kms:DescribeKey"]
+      resources = ["*"]
+
+      condition {
+        test     = "Bool"
+        variable = "kms:GrantIsForAWSResource"
+        values   = ["true"]
+      }
+    }
+  }
 }
