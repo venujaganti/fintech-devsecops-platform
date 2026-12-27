@@ -5,11 +5,20 @@ pipeline {
         timestamps()
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '20'))
+        skipDefaultCheckout(true)
+        timeout(time: 60, unit: 'MINUTES')
+    }
+
+    parameters {
+        booleanParam(name: 'PUSH_IMAGE', defaultValue: false, description: 'Push the scanned image to ECR. Requires an AWS role with least-privilege ECR permissions.')
+        booleanParam(name: 'DEPLOY_DEV', defaultValue: false, description: 'Deploy to the dev EKS cluster after CI and image push.')
+        booleanParam(name: 'DEPLOY_PROD', defaultValue: false, description: 'Request a manually approved production deployment.')
     }
 
     environment {
         IMAGE_NAME = 'fintech-payment-api'
         IMAGE_TAG = "${env.BUILD_NUMBER}"
+        AWS_REGION = 'ap-south-1'
     }
 
     stages {
@@ -19,11 +28,16 @@ pipeline {
             }
         }
 
+        stage('Toolchain Check') {
+            steps {
+                sh 'bash jenkins/scripts/install_dependencies.sh'
+            }
+        }
+
         stage('Python Setup') {
             steps {
                 dir('application') {
                     sh '''
-                        python3 --version
                         python3 -m venv .venv
                         . .venv/bin/activate
                         python -m pip install --upgrade pip
@@ -35,23 +49,13 @@ pipeline {
 
         stage('Lint') {
             steps {
-                dir('application') {
-                    sh '''
-                        . .venv/bin/activate
-                        ruff check app tests
-                    '''
-                }
+                sh 'bash jenkins/scripts/run_lint.sh'
             }
         }
 
         stage('Unit and Integration Tests') {
             steps {
-                dir('application') {
-                    sh '''
-                        . .venv/bin/activate
-                        pytest --junitxml=test-results.xml --cov=app --cov-report=term-missing
-                    '''
-                }
+                sh 'bash jenkins/scripts/run_tests.sh'
             }
             post {
                 always {
@@ -62,45 +66,82 @@ pipeline {
 
         stage('Source Security') {
             steps {
-                dir('application') {
-                    sh '''
-                        . .venv/bin/activate
-                        bandit -r app -ll
-                    '''
-                }
+                sh 'bash jenkins/scripts/run_bandit.sh'
             }
         }
 
         stage('Dependency Audit') {
             steps {
-                dir('application') {
-                    sh '''
-                        . .venv/bin/activate
-                        pip-audit -r requirements-dev.txt
-                    '''
-                }
+                sh 'bash jenkins/scripts/scan_dependencies.sh'
+            }
+        }
+
+        stage('Terraform Format, Validate and Scan') {
+            steps {
+                sh 'bash jenkins/scripts/scan_terraform.sh'
             }
         }
 
         stage('Build Container') {
             steps {
-                sh 'docker build --pull -t ${IMAGE_NAME}:${IMAGE_TAG} ./application'
+                sh 'bash jenkins/scripts/build_image.sh'
             }
         }
 
         stage('Container Vulnerability Scan') {
             steps {
-                sh 'trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed ${IMAGE_NAME}:${IMAGE_TAG}'
+                sh 'bash jenkins/scripts/scan_image.sh'
+            }
+        }
+
+        stage('Push Image to ECR') {
+            when {
+                expression { params.PUSH_IMAGE }
+            }
+            steps {
+                sh 'bash jenkins/scripts/push_to_ecr.sh'
+            }
+        }
+
+        stage('Deploy Development') {
+            when {
+                expression { params.DEPLOY_DEV && params.PUSH_IMAGE }
+            }
+            steps {
+                withEnv(['KUSTOMIZE_OVERLAY=dev']) {
+                    sh 'bash jenkins/scripts/deploy_to_eks.sh'
+                }
+            }
+        }
+
+        stage('Production Approval') {
+            when {
+                expression { params.DEPLOY_PROD && params.PUSH_IMAGE }
+            }
+            steps {
+                input message: 'Approve deployment of this verified image to production?', ok: 'Approve production deployment'
+            }
+        }
+
+        stage('Deploy Production') {
+            when {
+                expression { params.DEPLOY_PROD && params.PUSH_IMAGE }
+            }
+            steps {
+                withEnv(['KUSTOMIZE_OVERLAY=prod']) {
+                    sh 'bash jenkins/scripts/deploy_to_eks.sh'
+                }
             }
         }
     }
 
     post {
         always {
+            junit testResults: 'application/test-results.xml', allowEmptyResults: true
             cleanWs()
         }
         success {
-            echo 'CI checks completed. No image was pushed and no infrastructure was deployed.'
+            echo 'CI pipeline completed. Image push and EKS deployment only run when explicitly enabled.'
         }
     }
 }
