@@ -1,8 +1,2 @@
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: fintech
-  labels:
-    pod-security.kubernetes.io/enforce: restricted
-    pod-security.kubernetes.io/audit: restricted
-    pod-security.kubernetes.io/warn: restricted
+# Pod Security Admission labels are defined once in ../namespace.yaml.
+# This placeholder documents the restricted policy without creating a duplicate Namespace object.
