@@ -52,11 +52,11 @@ variable "skip_final_snapshot" {
 }
 variable "performance_insights_enabled" {
   type    = bool
-  default = false
+  default = true
 }
 variable "monitoring_interval" {
   type    = number
-  default = 0
+  default = 60
 }
 variable "monitoring_role_arn" {
   type    = string
