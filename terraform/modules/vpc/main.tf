@@ -31,6 +31,7 @@ resource "aws_flow_log" "this" {
 resource "aws_cloudwatch_log_group" "flow_logs" {
   name              = "/aws/vpc/${var.name}/flow-logs"
   retention_in_days = var.flow_log_retention_in_days
+  kms_key_id        = var.flow_log_kms_key_arn
 
   tags = var.tags
 }
