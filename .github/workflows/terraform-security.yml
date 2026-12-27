@@ -34,13 +34,10 @@ jobs:
       - name: Initialize and validate Terraform directories
         shell: bash
         run: |
-          while IFS= read -r -d '' file; do
-            dir="$(dirname "$file")"
-            if [[ ! -f "$dir/.terraform/terraform.tfstate" ]]; then
-              terraform -chdir="$dir" init -backend=false -input=false
-            fi
+          while IFS= read -r dir; do
+            terraform -chdir="$dir" init -backend=false -input=false
             terraform -chdir="$dir" validate
-          done < <(find terraform -type f -name '*.tf' -print0 | sort -z)
+          done < <(find terraform -type f -name '*.tf' -exec dirname {} \\; | sort -u)
 
   checkov:
     name: Checkov infrastructure scan
