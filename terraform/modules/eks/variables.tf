@@ -73,6 +73,10 @@ variable "node_min_size" {
   description = "Minimum worker node count."
   type        = number
   default     = 1
+  validation {
+    condition     = var.node_min_size >= 1 && var.node_min_size <= var.node_desired_size && var.node_desired_size <= var.node_max_size
+    error_message = "Node scaling must satisfy 1 <= min_size <= desired_size <= max_size."
+  }
 }
 
 variable "node_max_size" {
