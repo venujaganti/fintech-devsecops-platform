@@ -4,7 +4,9 @@ metadata:
   name: fintech-api
   namespace: fintech
   annotations:
-    alb.ingress.kubernetes.io/scheme: internet-facing
+    # Internal-only template. Enable explicitly after installing and reviewing
+    # AWS Load Balancer Controller, target registration, TLS, and WAF integration.
+    alb.ingress.kubernetes.io/scheme: internal
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
     alb.ingress.kubernetes.io/healthcheck-path: /api/v1/health/live
