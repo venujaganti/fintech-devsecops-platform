@@ -6,11 +6,11 @@ resource "aws_security_group" "endpoints" {
   vpc_id      = aws_vpc.this.id
 
   ingress {
-    description     = "HTTPS from VPC CIDR"
-    from_port       = 443
-    to_port         = 443
-    protocol        = "tcp"
-    cidr_blocks     = [var.vpc_cidr]
+    description = "HTTPS from VPC CIDR"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
   }
 
   egress {
