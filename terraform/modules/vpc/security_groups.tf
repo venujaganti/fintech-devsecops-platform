@@ -1,4 +1,5 @@
 resource "aws_security_group" "application" {
+  #checkov:skip=CKV2_AWS_5: Exported SG is attached by downstream EKS workload resources.
   name        = "${var.name}-application"
   description = "Application workload security group"
   vpc_id      = aws_vpc.this.id
@@ -30,10 +31,8 @@ resource "aws_security_group" "application" {
   tags = merge(var.tags, { Name = "${var.name}-application-sg" })
 }
 
-# The security groups are exported for attachment by the EKS and RDS modules.
-# Checkov cannot resolve all cross-module attachment relationships in this reusable module.
-#checkov:skip=CKV2_AWS_5: Security groups are intentionally exported for downstream EKS and RDS attachment.
 resource "aws_security_group" "database" {
+  #checkov:skip=CKV2_AWS_5: Exported SG is attached by downstream RDS resources.
   name        = "${var.name}-database"
   description = "Database accepts traffic only from application security group"
   vpc_id      = aws_vpc.this.id
