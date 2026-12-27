@@ -8,8 +8,8 @@ variable "oidc_issuer_url" {
   type        = string
 }
 
-variable "oidc_thumbprint" {
-  description = "SHA-1 thumbprint of the EKS OIDC issuer certificate."
+variable "oidc_provider_arn" {
+  description = "IAM OIDC provider ARN created for the EKS cluster."
   type        = string
 }
 
