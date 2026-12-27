@@ -20,6 +20,9 @@ resource "aws_kms_alias" "state" {
 }
 
 data "aws_iam_policy_document" "state_key" {
+  #checkov:skip=CKV_AWS_356: Account-root KMS key policy is the standard IAM delegation mechanism.
+  #checkov:skip=CKV_AWS_111: Account-root KMS key policy is the standard IAM delegation mechanism.
+  #checkov:skip=CKV_AWS_109: Account-root KMS key policy is the standard IAM delegation mechanism.
   statement {
     sid    = "EnableAccountIAMPolicies"
     effect = "Allow"
