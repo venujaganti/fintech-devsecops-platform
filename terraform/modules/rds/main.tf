@@ -32,6 +32,8 @@ resource "aws_db_instance" "this" {
   monitoring_role_arn                = var.monitoring_interval > 0 ? aws_iam_role.enhanced_monitoring[0].arn : null
   enabled_cloudwatch_logs_exports    = ["postgresql", "upgrade"]
 
+  depends_on = [aws_iam_role_policy_attachment.enhanced_monitoring]
+
   lifecycle {
     prevent_destroy = true
   }
