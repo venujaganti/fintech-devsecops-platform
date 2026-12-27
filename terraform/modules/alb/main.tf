@@ -8,5 +8,13 @@ resource "aws_lb" "this" {
   enable_deletion_protection = true
   enable_http2               = true
 
+  access_logs {
+    bucket  = aws_s3_bucket.access_logs.bucket
+    prefix  = "alb"
+    enabled = true
+  }
+
+  depends_on = [aws_s3_bucket_policy.access_logs]
+
   tags = var.tags
 }
