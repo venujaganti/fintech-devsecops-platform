@@ -141,7 +141,7 @@ variable "node_desired_size" {
 variable "node_min_size" {
   description = "Minimum EKS worker node count."
   type        = number
-  default     = 1
+  default     = 2
 }
 
 variable "node_max_size" {
@@ -153,13 +153,13 @@ variable "node_max_size" {
 variable "node_disk_size" {
   description = "EKS worker node root disk size in GiB."
   type        = number
-  default     = 30
+  default     = 50
 }
 
 variable "cluster_log_retention_days" {
   description = "EKS control plane log retention days."
   type        = number
-  default     = 90
+  default     = 365
 }
 
 variable "workload_namespace" {
