@@ -28,6 +28,7 @@ resource "aws_db_instance" "this" {
   auto_minor_version_upgrade          = true
   apply_immediately                   = false
   performance_insights_enabled        = var.performance_insights_enabled
+  performance_insights_kms_key_id     = var.kms_key_arn
   monitoring_interval                 = var.monitoring_interval
   monitoring_role_arn                 = var.monitoring_interval > 0 ? aws_iam_role.enhanced_monitoring[0].arn : null
   enabled_cloudwatch_logs_exports     = ["postgresql", "upgrade"]
