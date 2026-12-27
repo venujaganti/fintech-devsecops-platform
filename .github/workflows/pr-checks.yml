@@ -70,7 +70,7 @@ jobs:
         run: docker build -t fintech-payment-api:${{ github.sha }} ./application
 
       - name: Scan image for CRITICAL vulnerabilities
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: fintech-payment-api:${{ github.sha }}
           format: table
