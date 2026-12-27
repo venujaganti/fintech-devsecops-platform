@@ -20,7 +20,12 @@ output "cluster_certificate_authority_data" {
 }
 
 output "cluster_security_group_id" {
-  description = "Additional cluster security group ID."
+  description = "EKS-managed cluster security group attached to managed worker nodes."
+  value       = aws_eks_cluster.this.vpc_config[0].cluster_security_group_id
+}
+
+output "additional_cluster_security_group_id" {
+  description = "Additional control-plane security group configured by this module."
   value       = aws_security_group.cluster.id
 }
 
