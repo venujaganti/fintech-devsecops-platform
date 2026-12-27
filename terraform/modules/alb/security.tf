@@ -1,4 +1,5 @@
 resource "aws_security_group" "alb" {
+  #checkov:skip=CKV_AWS_260: Public port 80 is intentionally limited to an HTTP-to-HTTPS redirect; application traffic is served only over TLS.
   name        = "${var.name}-alb"
   description = "Public HTTPS ingress for the FinTech API load balancer"
   vpc_id      = var.vpc_id
