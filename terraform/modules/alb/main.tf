@@ -1,4 +1,5 @@
 resource "aws_lb" "this" {
+  #checkov:skip=CKV_AWS_76: The attached regional ACL includes AWSManagedRulesKnownBadInputsRuleSet, which contains Log4JRCE protections; Checkov does not detect this nested managed rule group in this association.
   name                       = substr(var.name, 0, 32)
   internal                   = var.internal
   load_balancer_type         = "application"
