@@ -6,6 +6,14 @@ resources:
 patches:
   - path: patch.yaml
   - target:
+      version: v1
+      kind: ConfigMap
+      name: fintech-api-config
+    patch: |-
+      - op: replace
+        path: /data/ENVIRONMENT
+        value: prod
+  - target:
       group: networking.k8s.io
       version: v1
       kind: NetworkPolicy
