@@ -128,7 +128,7 @@ pipeline {
                 expression { params.DEPLOY_PROD && params.PUSH_IMAGE }
             }
             steps {
-                withEnv(['KUSTOMIZE_OVERLAY=prod']) {
+                withEnv(['KUSTOMIZE_OVERLAY=prod', 'PRODUCTION_APPROVED=true']) {
                     sh 'bash jenkins/scripts/deploy_to_eks.sh'
                 }
             }
