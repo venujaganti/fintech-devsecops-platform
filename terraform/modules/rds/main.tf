@@ -36,7 +36,7 @@ resource "aws_db_instance" "this" {
   depends_on = [aws_iam_role_policy_attachment.enhanced_monitoring]
 
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
   }
 
   tags = var.tags
