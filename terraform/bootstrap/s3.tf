@@ -4,7 +4,7 @@ resource "aws_s3_bucket" "terraform_state" {
   #checkov:skip=CKV_AWS_144: Cross-region replication is a production DR option; this development bootstrap keeps costs low.
   #checkov:skip=CKV2_AWS_62: State object events are not required for this backend; access logging and versioning are enabled.
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
   }
 
   tags = {
@@ -62,7 +62,7 @@ resource "aws_s3_bucket" "state_access_logs" {
   bucket = "${var.state_bucket_name}-access-logs"
 
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
   }
 
   tags = {
