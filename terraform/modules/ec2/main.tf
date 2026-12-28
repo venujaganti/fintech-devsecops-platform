@@ -23,7 +23,7 @@ resource "tls_private_key" "admin" {
 resource "aws_key_pair" "admin" {
   key_name   = var.key_name
   public_key = tls_private_key.admin.public_key_openssh
-  tags = var.tags
+  tags       = var.tags
 }
 
 resource "local_sensitive_file" "admin_private_key" {
@@ -68,7 +68,7 @@ resource "aws_iam_role" "instance" {
       Action    = "sts:AssumeRole"
     }]
   })
-  tags       = var.tags
+  tags = var.tags
 }
 
 resource "aws_iam_role_policy_attachment" "ssm" {
