@@ -207,3 +207,55 @@ resource "aws_vpc_security_group_ingress_rule" "alb_to_eks" {
   from_port                    = var.api_target_port
   to_port                      = var.api_target_port
 }
+
+# Dedicated administrator/monitoring host. EKS worker nodes remain private and are accessed through SSM.
+module "admin_ec2" {
+  count  = var.enable_admin_ec2 ? 1 : 0
+  source = "../../modules/ec2"
+
+  name                    = local.name_prefix
+  vpc_id                  = module.network.vpc_id
+  subnet_id               = module.network.public_subnet_ids[0]
+  instance_type           = var.admin_ec2_instance_type
+  key_name                = "${local.name_prefix}-admin-key"
+  private_key_path        = "${path.root}/${local.name_prefix}-admin.pem"
+  admin_access_cidrs      = var.admin_access_cidrs
+  monitoring_access_cidrs = var.monitoring_access_cidrs
+  tags                    = local.common_tags
+}
+
+resource "aws_cloudwatch_metric_alarm" "admin_ec2_cpu" {
+  count               = var.enable_admin_ec2 ? 1 : 0
+  alarm_name          = "${local.name_prefix}-admin-ec2-high-cpu"
+  alarm_description   = "Administrator EC2 CPU utilization is above 80%."
+  namespace           = "AWS/EC2"
+  metric_name         = "CPUUtilization"
+  statistic           = "Average"
+  period              = 300
+  evaluation_periods  = 2
+  threshold           = 80
+  comparison_operator = "GreaterThanThreshold"
+  dimensions = {
+    InstanceId = module.admin_ec2[0].instance_id
+  }
+  alarm_actions = var.cloudwatch_alarm_actions
+  tags          = local.common_tags
+}
+
+resource "aws_cloudwatch_metric_alarm" "admin_ec2_status" {
+  count               = var.enable_admin_ec2 ? 1 : 0
+  alarm_name          = "${local.name_prefix}-admin-ec2-status-check"
+  alarm_description   = "Administrator EC2 instance failed a system or instance status check."
+  namespace           = "AWS/EC2"
+  metric_name         = "StatusCheckFailed"
+  statistic           = "Maximum"
+  period              = 60
+  evaluation_periods  = 2
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  dimensions = {
+    InstanceId = module.admin_ec2[0].instance_id
+  }
+  alarm_actions = var.cloudwatch_alarm_actions
+  tags          = local.common_tags
+}
