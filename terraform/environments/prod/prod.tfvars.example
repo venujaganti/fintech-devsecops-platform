@@ -60,3 +60,9 @@ api_target_port                    = 8000
 
 application_log_retention_days     = 365
 cloudwatch_alarm_actions           = []
+
+# Production admin host is opt-in. Restrict access to fixed trusted CIDRs.
+enable_admin_ec2          = false
+admin_ec2_instance_type   = "t3.micro"
+admin_access_cidrs        = []
+monitoring_access_cidrs   = []
