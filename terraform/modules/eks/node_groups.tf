@@ -24,7 +24,9 @@ resource "aws_eks_node_group" "general" {
 
   depends_on = [
     aws_iam_role_policy_attachment.worker_node,
-    aws_iam_role_policy_attachment.ecr_readonly
+    aws_iam_role_policy_attachment.ecr_readonly,
+    aws_eks_addon.vpc_cni,
+    aws_eks_addon.kube_proxy
   ]
 
   tags = var.tags

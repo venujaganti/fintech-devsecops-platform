@@ -23,9 +23,9 @@ patches:
         path: /spec/ingress/0/from
         value:
           - ipBlock:
-              cidr: 10.30.11.0/24
+              cidr: 10.30.1.0/24
           - ipBlock:
-              cidr: 10.30.12.0/24
+              cidr: 10.30.2.0/24
   - target:
       group: networking.k8s.io
       version: v1

@@ -43,8 +43,21 @@ module "network" {
   tags                        = local.common_tags
 }
 
+resource "terraform_data" "validate_private_node_egress" {
+  lifecycle {
+    precondition {
+      condition = var.enable_nat_gateway || (var.enable_vpc_endpoints && alltrue([
+        for service in ["ecr.api", "ecr.dkr", "ec2", "sts", "logs"] : contains(var.interface_endpoint_services, service)
+      ]))
+      error_message = "Private EKS nodes require a NAT gateway or VPC endpoints for ECR API, ECR Docker, EC2, STS, CloudWatch Logs, and the S3 gateway endpoint."
+    }
+  }
+}
+
 module "eks" {
   source = "../../modules/eks"
+
+  depends_on = [terraform_data.validate_private_node_egress]
 
   name                                 = "${local.name_prefix}-eks"
   kubernetes_version                   = var.kubernetes_version
@@ -213,14 +226,14 @@ module "admin_ec2" {
   count  = var.enable_admin_ec2 ? 1 : 0
   source = "../../modules/ec2"
 
-  name                    = local.name_prefix
-  vpc_id                  = module.network.vpc_id
-  subnet_id               = module.network.public_subnet_ids[0]
-  instance_type           = var.admin_ec2_instance_type
-  key_name                = "${local.name_prefix}-admin-key"
-  private_key_path        = "${path.root}/${local.name_prefix}-admin.pem"
-  admin_access_cidrs      = var.admin_access_cidrs
-  tags                    = local.common_tags
+  name               = local.name_prefix
+  vpc_id             = module.network.vpc_id
+  subnet_id          = module.network.public_subnet_ids[0]
+  instance_type      = var.admin_ec2_instance_type
+  key_name           = "${local.name_prefix}-admin-key"
+  private_key_path   = "${path.root}/${local.name_prefix}-admin.pem"
+  admin_access_cidrs = var.admin_access_cidrs
+  tags               = local.common_tags
 }
 
 resource "aws_cloudwatch_metric_alarm" "admin_ec2_cpu" {

@@ -11,7 +11,7 @@ database_subnet_cidrs              = ["10.30.21.0/24", "10.30.22.0/24"]
 enable_nat_gateway                 = true
 single_nat_gateway                 = false
 enable_vpc_endpoints               = true
-interface_endpoint_services       = ["ecr.api", "ecr.dkr", "logs", "sts", "secretsmanager"]
+interface_endpoint_services       = ["ecr.api", "ecr.dkr", "ec2", "logs", "sts", "secretsmanager"]
 
 database_port                      = 5432
 kms_admin_role_arns                = []
@@ -63,5 +63,5 @@ cloudwatch_alarm_actions           = []
 
 # Production admin host is opt-in. Restrict access to fixed trusted CIDRs.
 enable_admin_ec2          = false
-admin_ec2_instance_type   = "t3.micro"
+admin_ec2_instance_type   = "m7i-flex.large"
 admin_access_cidrs        = []
