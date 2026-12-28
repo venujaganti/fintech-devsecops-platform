@@ -220,7 +220,6 @@ module "admin_ec2" {
   key_name                = "${local.name_prefix}-admin-key"
   private_key_path        = "${path.root}/${local.name_prefix}-admin.pem"
   admin_access_cidrs      = var.admin_access_cidrs
-  monitoring_access_cidrs = var.monitoring_access_cidrs
   tags                    = local.common_tags
 }
 
@@ -258,4 +257,25 @@ resource "aws_cloudwatch_metric_alarm" "admin_ec2_status" {
   }
   alarm_actions = var.cloudwatch_alarm_actions
   tags          = local.common_tags
+}
+
+# Permit the private administrator host to reach dashboard services on EKS nodes.
+resource "aws_vpc_security_group_ingress_rule" "admin_to_prometheus" {
+  count                        = var.enable_admin_ec2 ? 1 : 0
+  security_group_id            = module.eks.cluster_security_group_id
+  referenced_security_group_id = module.admin_ec2[0].security_group_id
+  description                  = "Prometheus access from the restricted administrator host"
+  ip_protocol                  = "tcp"
+  from_port                    = 9090
+  to_port                      = 9090
+}
+
+resource "aws_vpc_security_group_ingress_rule" "admin_to_grafana" {
+  count                        = var.enable_admin_ec2 ? 1 : 0
+  security_group_id            = module.eks.cluster_security_group_id
+  referenced_security_group_id = module.admin_ec2[0].security_group_id
+  description                  = "Grafana access from the restricted administrator host"
+  ip_protocol                  = "tcp"
+  from_port                    = 3000
+  to_port                      = 3000
 }
