@@ -6,7 +6,7 @@ resource "aws_kms_key" "state" {
   policy = data.aws_iam_policy_document.state_key.json
 
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
   }
 
   tags = {
