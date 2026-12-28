@@ -34,7 +34,7 @@ prometheus:
       matchLabels:
         monitoring: fintech
     serviceMonitorNamespaceSelector:
-      matchNames: [fintech]
+      matchNames: [monitoring]
     podMonitorSelector: {}
     ruleSelector:
       matchLabels:
