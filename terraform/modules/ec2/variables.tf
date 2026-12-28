@@ -3,7 +3,7 @@ variable "vpc_id" { type = string }
 variable "subnet_id" { type = string }
 variable "instance_type" {
   type    = string
-  default = "t3.micro"
+  default = "m7i-flex.large"
 }
 variable "key_name" { type = string }
 variable "private_key_path" { type = string }

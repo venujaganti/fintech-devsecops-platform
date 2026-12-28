@@ -122,4 +122,8 @@ resource "aws_instance" "admin" {
 
   depends_on = [aws_iam_role_policy_attachment.ssm, aws_iam_role_policy_attachment.cloudwatch_agent, local_sensitive_file.admin_private_key]
   tags = merge(var.tags, { Name = "${var.name}-admin" })
+
+  lifecycle {
+    prevent_destroy = false
+  }
 }

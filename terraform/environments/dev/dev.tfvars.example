@@ -11,8 +11,8 @@ database_subnet_cidrs            = ["10.20.21.0/24", "10.20.22.0/24"]
 # Enable one NAT gateway OR the complete required VPC endpoint set before deployment.
 enable_nat_gateway               = false
 single_nat_gateway               = true
-enable_vpc_endpoints             = false
-interface_endpoint_services     = ["ecr.api", "ecr.dkr", "logs", "sts", "secretsmanager"]
+enable_vpc_endpoints             = true
+interface_endpoint_services     = ["ecr.api", "ecr.dkr", "ec2", "logs", "sts", "secretsmanager"]
 
 database_port                    = 5432
 kms_admin_role_arns              = []
@@ -66,5 +66,5 @@ cloudwatch_alarm_actions           = []
 
 # Administrator host: SSH and monitoring access remain closed until trusted CIDRs are supplied.
 enable_admin_ec2          = true
-admin_ec2_instance_type   = "t3.micro"
+admin_ec2_instance_type   = "m7i-flex.large"
 admin_access_cidrs        = []

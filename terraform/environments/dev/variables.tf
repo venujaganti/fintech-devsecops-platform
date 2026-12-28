@@ -65,13 +65,13 @@ variable "single_nat_gateway" {
 variable "enable_vpc_endpoints" {
   description = "Enable VPC endpoints; interface endpoints have hourly and data charges."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "interface_endpoint_services" {
   description = "AWS interface endpoint service suffixes."
   type        = list(string)
-  default     = ["ecr.api", "ecr.dkr", "logs", "sts", "secretsmanager"]
+  default     = ["ecr.api", "ecr.dkr", "ec2", "logs", "sts", "secretsmanager"]
 }
 
 variable "database_port" {
@@ -316,7 +316,7 @@ variable "enable_admin_ec2" {
 variable "admin_ec2_instance_type" {
   description = "Instance type for the administrator and monitoring host."
   type        = string
-  default     = "t3.micro"
+  default     = "m7i-flex.large"
 }
 variable "admin_access_cidrs" {
   description = "Trusted public IPv4 CIDRs permitted to SSH to the administrator host. Use your current public IP followed by /32."
