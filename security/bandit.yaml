@@ -1,0 +1,7 @@
+# Bandit configuration for the FastAPI application.
+exclude_dirs:
+  - application/tests
+  - .venv
+skips: []
+tests: []
+# Jenkins runs: bandit -r application/app -ll

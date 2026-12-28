@@ -1,0 +1,70 @@
+project_name                     = "fintech-devsecops"
+environment                      = "dev"
+aws_region                       = "ap-south-1"
+vpc_cidr                         = "10.20.0.0/16"
+availability_zones               = ["ap-south-1a", "ap-south-1b"]
+public_subnet_cidrs              = ["10.20.1.0/24", "10.20.2.0/24"]
+private_subnet_cidrs             = ["10.20.11.0/24", "10.20.12.0/24"]
+database_subnet_cidrs            = ["10.20.21.0/24", "10.20.22.0/24"]
+
+# Private EKS nodes need outbound access to pull images and bootstrap.
+# Enable one NAT gateway OR the complete required VPC endpoint set before deployment.
+enable_nat_gateway               = false
+single_nat_gateway               = true
+enable_vpc_endpoints             = false
+interface_endpoint_services     = ["ecr.api", "ecr.dkr", "logs", "sts", "secretsmanager"]
+
+database_port                    = 5432
+kms_admin_role_arns              = []
+kms_user_role_arns               = []
+
+kubernetes_version               = "1.34"
+cluster_endpoint_public_access   = false
+cluster_endpoint_public_access_cidrs = []
+cluster_admin_role_arn           = null
+
+node_instance_types              = ["m7i-flex.large"]
+node_capacity_type               = "ON_DEMAND"
+node_desired_size                = 1
+node_min_size                    = 1
+node_max_size                    = 2
+node_disk_size                   = 30
+cluster_log_retention_days       = 365
+
+workload_namespace               = "fintech"
+workload_service_account_name    = "fintech-api"
+workload_secret_arns             = []
+workload_kms_key_arns             = []
+
+ecr_repository_names             = ["api"]
+ecr_tagged_image_retention_count = 20
+ecr_untagged_image_expiration_days = 14
+
+# RDS creates a billable managed database. It is disabled by default.
+enable_rds                         = false
+database_name                      = "fintech"
+database_master_username           = "fintech_admin"
+database_instance_class            = "db.t4g.micro"
+database_allocated_storage         = 20
+database_max_allocated_storage     = 100
+database_engine_version            = "16.4"
+database_backup_retention_days     = 7
+database_multi_az                  = false
+
+# Secret containers are created without secret values. Populate values out-of-band.
+application_secret_names           = ["api-jwt-signing-key", "database-app-user"]
+
+# Public ingress is disabled by default. Supply your own registered domain and hosted zone.
+enable_public_ingress              = false
+api_domain_name                    = null
+api_subject_alternative_names      = []
+route53_hosted_zone_id             = null
+api_target_port                    = 8000
+
+application_log_retention_days     = 365
+cloudwatch_alarm_actions           = []
+
+# Administrator host: SSH and monitoring access remain closed until trusted CIDRs are supplied.
+enable_admin_ec2          = true
+admin_ec2_instance_type   = "t3.micro"
+admin_access_cidrs        = []

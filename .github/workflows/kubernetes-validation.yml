@@ -1,0 +1,40 @@
+name: Kubernetes Manifest Validation
+
+on:
+  pull_request:
+    paths:
+      - "kubernetes/**"
+      - ".github/workflows/kubernetes-validation.yml"
+  push:
+    branches: [project-initial-structure]
+    paths:
+      - "kubernetes/**"
+      - ".github/workflows/kubernetes-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kubernetes-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kustomize-build:
+    name: Build base and environment overlays
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: "v1.34.0"
+      - name: Build base manifests
+        run: kubectl kustomize kubernetes/base > /tmp/kubernetes-base.yaml
+      - name: Build development overlay
+        run: kubectl kustomize kubernetes/overlays/dev > /tmp/kubernetes-dev.yaml
+      - name: Build production overlay
+        run: kubectl kustomize kubernetes/overlays/prod > /tmp/kubernetes-prod.yaml
+      - name: Verify image placeholder is explicit
+        run: |
+          grep -q "REPLACE_WITH_ECR_URI" /tmp/kubernetes-dev.yaml
+          grep -q "REPLACE_WITH_ECR_URI" /tmp/kubernetes-prod.yaml

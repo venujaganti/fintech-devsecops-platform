@@ -1,0 +1,2 @@
+# Pod Security Admission labels are defined once in ../namespace.yaml.
+# This placeholder documents the restricted policy without creating a duplicate Namespace object.

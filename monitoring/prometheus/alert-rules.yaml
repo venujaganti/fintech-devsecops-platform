@@ -1,0 +1,35 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: fintech-platform-alerts
+  namespace: monitoring
+  labels:
+    monitoring: fintech
+spec:
+  groups:
+    - name: fintech.api
+      rules:
+        - alert: FintechAPIHighErrorRate
+          expr: sum(rate(fintech_http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(fintech_http_requests_total[5m])), 0.001) > 0.05
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: FinTech API 5xx error ratio is above 5%
+            description: Investigate API logs and recent releases; do not include request or payment identifiers in alert labels.
+        - alert: FintechAPIHighLatency
+          expr: histogram_quantile(0.95, sum by (le) (rate(fintech_http_request_duration_seconds_bucket[5m]))) > 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: FinTech API p95 latency exceeds one second
+            description: Review API latency, database saturation, and dependency health.
+        - alert: FintechAPITargetDown
+          expr: up{service="fintech-api"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: FinTech API metrics target is unavailable
+            description: Check the fintech-api Service, pods, and monitoring network policy.

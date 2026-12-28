@@ -1,0 +1,3 @@
+# Runtime and development dependencies are audited from application/requirements*.txt.
+# This file records the security policy, not a second dependency lock file.
+pip-audit
