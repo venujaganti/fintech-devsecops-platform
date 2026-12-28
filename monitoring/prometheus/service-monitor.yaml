@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: fintech-api
+  namespace: monitoring
+  labels:
+    monitoring: fintech
+spec:
+  namespaceSelector:
+    matchNames:
+      - fintech
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fintech-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s
+      honorLabels: false

@@ -1,0 +1,5 @@
+# tfsec is retained as an additional IaC scanner where installed.
+# Prefer narrow inline suppressions with explicit justification and expiry.
+minimum_severity: HIGH
+exclude:
+  - .terraform

@@ -1,0 +1,8 @@
+# Checkov scans Terraform. Keep findings blocking; document narrow exceptions in code.
+framework:
+  - terraform
+quiet: true
+compact: true
+soft-fail: false
+skip-path:
+  - .terraform

@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: FinTech Platform
+    orgId: 1
+    folder: FinTech Platform
+    type: file
+    disableDeletion: true
+    editable: false
+    options:
+      path: /var/lib/grafana/dashboards/fintech

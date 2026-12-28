@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fintech-api-config
+  namespace: fintech
+data:
+  APP_NAME: fintech-payment-api
+  ENVIRONMENT: dev
+  LOG_LEVEL: INFO
+  METRICS_ENABLED: "true"
+  # Supply DATABASE_URL from External Secrets; never place credentials here.

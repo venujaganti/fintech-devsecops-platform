@@ -1,0 +1,35 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: fintech-cluster-alerts
+  namespace: monitoring
+  labels:
+    monitoring: fintech
+spec:
+  groups:
+    - name: fintech.kubernetes
+      rules:
+        - alert: FintechNodeNotReady
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: Kubernetes node is not Ready
+            description: Check node conditions, kubelet health, and capacity.
+        - alert: FintechPodCrashLooping
+          expr: max by (namespace, pod) (kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff",namespace="fintech"}) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: FinTech workload container is crash looping
+            description: Inspect pod events and sanitized container logs.
+        - alert: FintechPodMemoryPressure
+          expr: (sum by (namespace, pod) (container_memory_working_set_bytes{namespace="fintech",container!=""}) / sum by (namespace, pod) (kube_pod_container_resource_limits{namespace="fintech",resource="memory"})) > 0.9
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: FinTech pod memory usage exceeds 90 percent of its limit
+            description: Review memory usage and workload sizing.

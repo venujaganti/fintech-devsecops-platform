@@ -1,0 +1,34 @@
+application:
+  lint:
+    tool: ruff
+    fail_on_error: true
+  tests:
+    tool: pytest
+    minimum_coverage_percent: 0
+    fail_on_error: true
+  source:
+    tool: bandit
+    minimum_severity: medium
+    fail_on_error: true
+  dependencies:
+    tool: pip-audit
+    fail_on_vulnerability: true
+  container:
+    tool: trivy
+    fail_on_severities:
+      - CRITICAL
+    ignore_unfixed: true
+
+infrastructure:
+  terraform_format:
+    tool: terraform-fmt
+    fail_on_error: true
+  terraform_security:
+    tool: checkov
+    fail_on_error: true
+
+release:
+  push_image: false
+  deploy_dev: false
+  deploy_prod: false
+  production_requires_manual_approval: true

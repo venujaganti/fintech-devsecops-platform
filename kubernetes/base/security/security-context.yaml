@@ -1,0 +1,4 @@
+# Pod and container securityContext defaults are enforced in deployment.yaml.
+# This file is a documented policy fragment, not a separate Kubernetes object.
+# Required: runAsNonRoot, RuntimeDefault seccomp, drop ALL capabilities,
+# readOnlyRootFilesystem, allowPrivilegeEscalation=false.
