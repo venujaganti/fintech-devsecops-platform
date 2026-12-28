@@ -123,7 +123,7 @@ variable "cluster_admin_role_arn" {
 variable "node_instance_types" {
   description = "EC2 instance types for EKS managed nodes."
   type        = list(string)
-  default     = ["t3.large"]
+  default     = ["m7i-flex.large"]
 }
 
 variable "node_capacity_type" {
