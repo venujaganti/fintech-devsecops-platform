@@ -307,3 +307,24 @@ variable "cloudwatch_alarm_actions" {
   type        = list(string)
   default     = []
 }
+
+variable "enable_admin_ec2" {
+  description = "Create a public administrator EC2 host with SSM, restricted SSH, and CloudWatch monitoring."
+  type        = bool
+  default     = true
+}
+variable "admin_ec2_instance_type" {
+  description = "Instance type for the administrator and monitoring host."
+  type        = string
+  default     = "t3.micro"
+}
+variable "admin_access_cidrs" {
+  description = "Trusted public IPv4 CIDRs permitted to SSH to the administrator host. Use your current public IP followed by /32."
+  type        = list(string)
+  default     = []
+}
+variable "monitoring_access_cidrs" {
+  description = "Trusted public IPv4 CIDRs permitted to access Prometheus (9090) and Grafana (3000) on the monitoring host."
+  type        = list(string)
+  default     = []
+}
