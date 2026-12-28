@@ -323,8 +323,3 @@ variable "admin_access_cidrs" {
   type        = list(string)
   default     = []
 }
-variable "monitoring_access_cidrs" {
-  description = "Trusted public IPv4 CIDRs permitted to access Prometheus (9090) and Grafana (3000) on the monitoring host."
-  type        = list(string)
-  default     = []
-}
