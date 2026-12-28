@@ -226,14 +226,14 @@ module "admin_ec2" {
   count  = var.enable_admin_ec2 ? 1 : 0
   source = "../../modules/ec2"
 
-  name                    = local.name_prefix
-  vpc_id                  = module.network.vpc_id
-  subnet_id               = module.network.public_subnet_ids[0]
-  instance_type           = var.admin_ec2_instance_type
-  key_name                = "${local.name_prefix}-admin-key"
-  private_key_path        = "${path.root}/${local.name_prefix}-admin.pem"
-  admin_access_cidrs      = var.admin_access_cidrs
-  tags                    = local.common_tags
+  name               = local.name_prefix
+  vpc_id             = module.network.vpc_id
+  subnet_id          = module.network.public_subnet_ids[0]
+  instance_type      = var.admin_ec2_instance_type
+  key_name           = "${local.name_prefix}-admin-key"
+  private_key_path   = "${path.root}/${local.name_prefix}-admin.pem"
+  admin_access_cidrs = var.admin_access_cidrs
+  tags               = local.common_tags
 }
 
 resource "aws_cloudwatch_metric_alarm" "admin_ec2_cpu" {

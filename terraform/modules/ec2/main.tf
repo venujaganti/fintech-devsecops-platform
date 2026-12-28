@@ -63,12 +63,12 @@ resource "aws_iam_role" "instance" {
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Effect = "Allow"
+      Effect    = "Allow"
       Principal = { Service = "ec2.amazonaws.com" }
-      Action = "sts:AssumeRole"
+      Action    = "sts:AssumeRole"
     }]
   })
-  tags = var.tags
+  tags       = var.tags
 }
 
 resource "aws_iam_role_policy_attachment" "ssm" {
@@ -121,7 +121,7 @@ resource "aws_instance" "admin" {
   }
 
   depends_on = [aws_iam_role_policy_attachment.ssm, aws_iam_role_policy_attachment.cloudwatch_agent, local_sensitive_file.admin_private_key]
-  tags = merge(var.tags, { Name = "${var.name}-admin" })
+  tags       = merge(var.tags, { Name = "${var.name}-admin" })
 
   lifecycle {
     prevent_destroy = false
