@@ -63,3 +63,9 @@ api_target_port                    = 8000
 
 application_log_retention_days     = 365
 cloudwatch_alarm_actions           = []
+
+# Administrator host: SSH and monitoring access remain closed until trusted CIDRs are supplied.
+enable_admin_ec2          = true
+admin_ec2_instance_type   = "t3.micro"
+admin_access_cidrs        = []
+monitoring_access_cidrs   = []
