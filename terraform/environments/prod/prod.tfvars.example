@@ -22,7 +22,7 @@ cluster_endpoint_public_access     = false
 cluster_endpoint_public_access_cidrs = []
 cluster_admin_role_arn             = null
 
-node_instance_types                = ["t3.large"]
+node_instance_types                = ["m7i-flex.large"]
 node_capacity_type                 = "ON_DEMAND"
 node_desired_size                  = 2
 node_min_size                      = 2
