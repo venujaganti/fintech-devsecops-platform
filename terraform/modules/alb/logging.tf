@@ -8,7 +8,7 @@ resource "aws_s3_bucket" "access_logs" {
   bucket = substr("${replace(lower(var.name), "_", "-")}-${data.aws_caller_identity.current.account_id}-alb-logs", 0, 63)
 
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
   }
 
   tags = merge(var.tags, { Name = "${var.name}-alb-access-logs" })
