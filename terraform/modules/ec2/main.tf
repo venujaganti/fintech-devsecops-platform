@@ -104,7 +104,6 @@ resource "aws_instance" "admin" {
     {
       "metrics": {
         "namespace": "FinTech/EC2",
-        "append_dimensions": {"InstanceId": "${aws:InstanceId}"},
         "metrics_collected": {
           "mem": {"measurement": ["mem_used_percent"], "metrics_collection_interval": 60},
           "disk": {"measurement": ["used_percent"], "resources": ["*"], "metrics_collection_interval": 60}
