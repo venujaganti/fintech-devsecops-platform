@@ -133,3 +133,24 @@ output "waf_log_group_name" {
   description = "WAF CloudWatch log group; null when public ingress is disabled."
   value       = var.enable_public_ingress ? module.alb[0].waf_log_group_name : null
 }
+
+output "admin_ec2_instance_id" {
+  description = "Administrator EC2 instance ID; null when disabled."
+  value       = var.enable_admin_ec2 ? module.admin_ec2[0].instance_id : null
+}
+output "admin_ec2_public_ip" {
+  description = "Administrator EC2 public IPv4 address; null when disabled."
+  value       = var.enable_admin_ec2 ? module.admin_ec2[0].public_ip : null
+}
+output "admin_ec2_private_ip" {
+  description = "Administrator EC2 private IPv4 address; null when disabled."
+  value       = var.enable_admin_ec2 ? module.admin_ec2[0].private_ip : null
+}
+output "admin_ec2_key_name" {
+  description = "Generated EC2 key pair name."
+  value       = var.enable_admin_ec2 ? module.admin_ec2[0].key_name : null
+}
+output "admin_ec2_private_key_path" {
+  description = "Local path to the generated PEM file. Never commit this file."
+  value       = var.enable_admin_ec2 ? module.admin_ec2[0].private_key_path : null
+}
