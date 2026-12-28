@@ -68,4 +68,3 @@ cloudwatch_alarm_actions           = []
 enable_admin_ec2          = true
 admin_ec2_instance_type   = "t3.micro"
 admin_access_cidrs        = []
-monitoring_access_cidrs   = []
